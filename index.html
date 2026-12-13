@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7c3aed" />
+    <!-- The tags below are neutral defaults. Every build (`npm run build`, also on GitHub) replaces
+         them with the store name and tagline saved in Admin > Site settings, so link previews
+         (WhatsApp, Instagram...) show the real name. -->
+    <meta name="description" content="Browse our products and message us to order." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Online store" />
+    <meta property="og:description" content="Browse our products and message us to order." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Online store</title>
+    <!-- Sets light/dark mode before the page paints. A separate file, because the site's security
+         policy (added at build time) only allows scripts that come from the site itself. -->
+    <script src="%BASE_URL%theme.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

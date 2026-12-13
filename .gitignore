@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+coverage
+
+# Secrets: never commit these (the repo is public)
+.env
+.env.*
+!.env.example
+
+# Local-only documentation (includes the credentials list). Never pushed to GitHub.
+# Back this folder up yourself and copy it when moving to another PC.
+docs/
+
+# Logs and editor files
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea

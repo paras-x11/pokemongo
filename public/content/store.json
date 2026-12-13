@@ -1,0 +1,143 @@
+{
+  "settings": {
+    "id": 1,
+    "site_name": "My Store",
+    "tagline": "Handpicked products, delivered with care",
+    "logo_url": null,
+    "banner_url": null,
+    "banner_title": "Discover something you'll love",
+    "banner_subtitle": "Browse the collection and message us on Instagram to order.",
+    "currency_code": "USD",
+    "footer_text": "Questions? Message us on Instagram, we reply fast.",
+    "updated_at": "2026-01-01T00:00:00.000Z"
+  },
+  "categories": [
+    {
+      "id": "00000000-0000-4000-8000-00000000c001",
+      "name": "Accessories",
+      "slug": "accessories",
+      "description": "Bags, wallets and everyday carry.",
+      "image_url": "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=1200&q=80&fm=webp",
+      "sort_order": 1,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000c002",
+      "name": "Home Decor",
+      "slug": "home-decor",
+      "description": "Small touches that make a home.",
+      "image_url": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1200&q=80&fm=webp",
+      "sort_order": 2,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000c003",
+      "name": "Gadgets",
+      "slug": "gadgets",
+      "description": "Useful tech and fun gadgets.",
+      "image_url": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=80&fm=webp",
+      "sort_order": 3,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "00000000-0000-4000-8000-00000000a001",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
+      "name": "Classic Leather Watch",
+      "slug": "classic-leather-watch",
+      "description": "A timeless analog watch with a genuine leather strap.",
+      "images": ["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=1200&q=80&fm=webp"],
+      "price_type": "static",
+      "price": 2499,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 1,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a002",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
+      "name": "Custom Name Bracelet",
+      "slug": "custom-name-bracelet",
+      "description": "Made to order with your name or initials. Message us with the text you want.",
+      "images": ["https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1200&q=80&fm=webp"],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 2,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a003",
+      "category_id": "00000000-0000-4000-8000-00000000c002",
+      "name": "Ceramic Plant Pot",
+      "slug": "ceramic-plant-pot",
+      "description": "Hand-glazed ceramic pot, perfect for small indoor plants.",
+      "images": ["https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=1200&q=80&fm=webp"],
+      "price_type": "static",
+      "price": 799,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 1,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a004",
+      "category_id": "00000000-0000-4000-8000-00000000c003",
+      "name": "Wireless Earbuds",
+      "slug": "wireless-earbuds",
+      "description": "Compact earbuds with a charging case. Ask us for the latest colours and price.",
+      "images": ["https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200&q=80&fm=webp"],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 1,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "00000000-0000-4000-8000-00000000b001",
+      "platform": "instagram",
+      "label": "Message on Instagram",
+      "value": "your_instagram_username",
+      "sort_order": 1,
+      "is_active": true,
+      "is_primary": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "labels": {},
+  "payments": [
+    {
+      "id": "00000000-0000-4000-8000-00000000d001",
+      "kind": "paypal",
+      "label": "PayPal",
+      "note": "",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000d002",
+      "kind": "upi",
+      "label": "UPI",
+      "note": "India customers only",
+      "sort_order": 2,
+      "is_active": true
+    }
+  ]
+}

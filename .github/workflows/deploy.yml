@@ -1,0 +1,69 @@
+name: Deploy to GitHub Pages
+
+# Runs when code or store data is pushed to main. That includes every save in the admin panel,
+# because a save is a commit to public/content/store.json (and public/media for photos).
+# It needs NO secrets. Optional: a secret named VITE_ADMIN_PATH sets the admin panel address.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Work out the base path
+        id: base
+        # A repo named <user>.github.io is served from "/", any other repo from "/<repo>/".
+        run: |
+          repo="${{ github.event.repository.name }}"
+          if [[ "$repo" == *.github.io ]]; then echo "path=/" >> "$GITHUB_OUTPUT"; else echo "path=/$repo/" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build
+        # The build also checks public/content/store.json against the store rules and that every
+        # photo exists. If someone edited it by hand and broke it, the deploy stops here with a clear
+        # message and the live site stays as it was.
+        env:
+          BASE_PATH: ${{ steps.base.outputs.path }}
+          VITE_GITHUB_REPO: ${{ github.repository }}
+          VITE_ADMIN_PATH: ${{ secrets.VITE_ADMIN_PATH }}
+        run: |
+          if [ -z "$VITE_ADMIN_PATH" ]; then
+            echo "::warning::The VITE_ADMIN_PATH secret is not set, so the admin panel is at the default /admin address."
+          fi
+          npm run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
