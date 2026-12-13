@@ -1,6 +1,7 @@
-import { Banknote, Bitcoin, CircleDollarSign, CreditCard, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, Banknote, Bitcoin, CircleDollarSign, CreditCard, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react'
 import { useLabels, usePaymentMethods } from '@/hooks/queries'
 import type { PaymentKind } from '@/lib/types'
+import { paymentLink } from '@/lib/payments'
 import { cn } from '@/lib/utils'
 
 const ICONS: Record<PaymentKind, LucideIcon> = {
@@ -34,20 +35,24 @@ export function PaymentMethods({ variant = 'list', className }: { variant?: 'lis
   if (!methods || methods.length === 0) return null
 
   if (variant === 'icons') {
+    const badge = 'inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs font-medium'
     return (
       <div className={className}>
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('payments.title')}</p>
         <ul className="flex flex-wrap gap-1.5" aria-label={t('payments.title')}>
-          {methods.map((m) => (
-            <li
-              key={m.id}
-              title={m.note || undefined}
-              className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground"
-            >
-              <PaymentIcon kind={m.kind} className="size-3.5" />
-              {m.label}
-            </li>
-          ))}
+          {methods.map((m) => {
+            const href = paymentLink(m.url)
+            const content = <><PaymentIcon kind={m.kind} className="size-3.5" />{m.label}</>
+            return (
+              <li key={m.id} title={m.note || undefined}>
+                {href ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={cn(badge, 'text-primary hover:border-primary')}>
+                    {content}<ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                ) : <span className={cn(badge, 'text-muted-foreground')}>{content}</span>}
+              </li>
+            )
+          })}
         </ul>
       </div>
     )

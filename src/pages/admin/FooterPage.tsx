@@ -62,7 +62,7 @@ export function FooterPage() {
 
       <HelpBox title="How this works">
         <p>
-          The footer shows the store name, a short text, your contact icons, the payment methods and the copyright line. You can add columns of links, for example an
+          The footer shows the store name, a short text, contact and social links, payment methods and the copyright line. You can add columns of links, for example an
           "Information" column with About us, Shipping and Refund policy.
         </p>
         <p>On a phone the columns are shown one under the other. If you delete a page that a footer link leads to, the link is removed automatically.</p>
@@ -80,7 +80,7 @@ export function FooterPage() {
           >
             <Input id="f-copy" value={draft.copyright} maxLength={120} onChange={(e) => set({ copyright: e.target.value })} />
           </Field>
-          <SwitchField id="f-contacts" label="Show the contact icons" description="From Contact links." checked={draft.show_contacts} onCheckedChange={(c) => set({ show_contacts: c })} />
+          <SwitchField id="f-contacts" label="Show contact and social links" description="From Contact links." checked={draft.show_contacts} onCheckedChange={(c) => set({ show_contacts: c })} />
           <SwitchField id="f-pay" label='Show "We accept" payment methods' description="From Payment methods." checked={draft.show_payments} onCheckedChange={(c) => set({ show_payments: c })} />
         </Card>
 

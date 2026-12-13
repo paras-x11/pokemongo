@@ -13,8 +13,6 @@ import { adminPath } from '@/lib/admin-path'
 import { GitHubError, NotOwnerError, parseRepoName, tokenCreationUrl } from '@/lib/github'
 import { displaySiteName } from '@/lib/site'
 
-const GITHUB_TOKEN_START = /^(?:github_pat_|ghp_|gho_|ghu_|ghs_)/
-
 /** Plain-language reason a sign-in failed. */
 export function loginErrorMessage(error: unknown, repoName: string): string {
   if (error instanceof NotOwnerError) return error.message
@@ -54,6 +52,8 @@ export function LoginPage() {
   const [remember, setRemember] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [useGitHubToken, setUseGitHubToken] = useState(false)
+  const local = import.meta.env.DEV && !useGitHubToken
 
   if (!loading && session && role) return <Navigate to={from} replace />
 
@@ -63,8 +63,11 @@ export function LoginPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    // On the local dev server only: anything that is not a GitHub token is tried as the local password.
-    if (import.meta.env.DEV && token.trim() && !GITHUB_TOKEN_START.test(token.trim())) {
+    if (import.meta.env.DEV && local) {
+      if (!token) {
+        setError('Enter your local password.')
+        return
+      }
       setBusy(true)
       try {
         await signInLocal(token)
@@ -111,10 +114,12 @@ export function LoginPage() {
           </div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{siteName}</p>
           <h1 className="text-2xl font-extrabold tracking-tight">Admin sign in</h1>
-          <p className="text-sm text-muted-foreground">Only the owner of this site can sign in, with their GitHub token.</p>
+          <p className="text-sm text-muted-foreground">
+            {local ? 'Sign in to manage the catalogue on this computer.' : 'Only the owner of this site can sign in, with their GitHub token.'}
+          </p>
         </div>
 
-        <ol className="space-y-2 rounded-2xl bg-muted/60 p-4 text-sm">
+        {!local && <ol className="space-y-2 rounded-2xl bg-muted/60 p-4 text-sm">
           <li>
             <strong>1.</strong>{' '}
             <a
@@ -134,10 +139,10 @@ export function LoginPage() {
           <li>
             <strong>3.</strong> Copy the token and paste it below.
           </li>
-        </ol>
+        </ol>}
 
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          {!knownRepo && (
+          {!local && !knownRepo && (
             <Field label="Repository" htmlFor="repo" hint="Your GitHub username and the repository name, like myname/my-store.">
               <Input
                 id="repo"
@@ -151,10 +156,10 @@ export function LoginPage() {
             </Field>
           )}
           <Field
-            label="GitHub token"
+            label={local ? 'Local password' : 'GitHub token'}
             htmlFor="token"
             error={error ?? undefined}
-            hint={import.meta.env.DEV ? 'Local server only: your local password works here too. Set it with "npm run local-password".' : undefined}
+            hint={local ? 'Set or reset the password with npm run local-password.' : undefined}
           >
             <div className="relative">
               <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -165,7 +170,7 @@ export function LoginPage() {
                 autoCapitalize="none"
                 spellCheck={false}
                 autoFocus
-                placeholder="github_pat_..."
+                placeholder={local ? undefined : 'github_pat_...'}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 aria-invalid={!!error}
@@ -174,7 +179,7 @@ export function LoginPage() {
               />
             </div>
           </Field>
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
+          {!local && <label className="flex cursor-pointer items-start gap-2 text-sm">
             <input
               type="checkbox"
               checked={remember}
@@ -185,11 +190,27 @@ export function LoginPage() {
               Remember me on this device
               <span className="block text-xs text-muted-foreground">Only on your own device. Otherwise you are signed out when you close the browser.</span>
             </span>
-          </label>
+          </label>}
           <Button type="submit" className="w-full" size="lg" disabled={busy}>
             {busy ? <Spinner className="size-4" /> : null} Sign in
           </Button>
         </form>
+
+        {import.meta.env.DEV && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            disabled={busy}
+            onClick={() => {
+              setToken('')
+              setError(null)
+              setUseGitHubToken(local)
+            }}
+          >
+            {local ? 'Use GitHub token' : 'Use local password'}
+          </Button>
+        )}
 
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground">

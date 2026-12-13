@@ -1,7 +1,7 @@
 {
   "settings": {
     "id": 1,
-    "site_name": "x11 Shiny Vault",
+    "site_name": "x11 Hub",
     "tagline": "Shiny Showcase & Trade Hub - DM on Insta!",
     "logo_url": null,
     "banner_url": null,
@@ -9,7 +9,7 @@
     "banner_subtitle": "Browse the collection and message us on Instagram to order.",
     "currency_code": "USD",
     "footer_text": "Questions? Message us on Instagram, we reply fast.",
-    "updated_at": "2026-12-13T12:36:09.844Z"
+    "updated_at": "2026-12-13T13:11:54.265Z"
   },
   "categories": [
     {
@@ -137,15 +137,40 @@
       "label": "PayPal",
       "note": "",
       "sort_order": 1,
-      "is_active": true
+      "is_active": true,
+      "url": "https://www.paypal.com/paypalme/parasx11"
     },
     {
       "id": "00000000-0000-4000-8000-00000000d002",
-      "kind": "upi",
-      "label": "UPI",
-      "note": "India customers only",
+      "kind": "card",
+      "label": "Credit / debit card",
+      "note": "",
       "sort_order": 2,
-      "is_active": true
+      "is_active": true,
+      "url": "https://ko-fi.com/parasx11"
     }
-  ]
+  ],
+  "footer": {
+    "text": "",
+    "copyright": "© {year} -  {site} - Created with ♡  by Paras",
+    "show_contacts": true,
+    "show_payments": true,
+    "columns": [
+      {
+        "id": "59d8a795-083c-4b3a-ada2-02bef78992a7",
+        "title": "Social Handles",
+        "links": [
+          {
+            "id": "646b9516-ccff-476e-abf0-f0259a8181f7",
+            "label": "Youtube",
+            "target": {
+              "type": "url",
+              "url": "https://www.youtube.com/@Parasx11"
+            },
+            "new_tab": false
+          }
+        ]
+      }
+    ]
+  }
 }

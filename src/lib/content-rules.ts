@@ -11,6 +11,7 @@ import { collectBlockImages, validatePages } from './blocks'
 import { validateFooter, validateHeader, validateShop } from './layout-rules'
 import { validateLabels } from './labels'
 import type { TargetIds } from './links'
+import { paymentLink } from './payments'
 import { SLUG_PATTERN } from './slug'
 import { CONTACT_PLATFORMS, PAYMENT_KINDS, type StoreData } from './types'
 
@@ -195,6 +196,7 @@ export function validateStore(input: unknown): string[] {
         if (!isString(raw.kind) || !(PAYMENT_KINDS as readonly string[]).includes(raw.kind)) bad(`${who}: kind must be one of ${PAYMENT_KINDS.join(', ')}.`)
         if (!isString(raw.label) || !raw.label.trim() || raw.label.length > 40) bad(`${who}: name must be 1 to 40 characters.`)
         if (!isString(raw.note) || raw.note.length > 120) bad(`${who}: note must be text up to 120 characters.`)
+        if (raw.url !== undefined && (!isString(raw.url) || paymentLink(raw.url) === null)) bad(`${who}: enter a valid HTTPS link or leave it blank.`)
         if (!isInt(raw.sort_order)) bad(`${who}: sort order must be a whole number.`)
         if (typeof raw.is_active !== 'boolean') bad(`${who}: is_active must be true or false.`)
       })

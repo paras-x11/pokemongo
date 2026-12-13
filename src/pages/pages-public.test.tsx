@@ -10,6 +10,7 @@ import { makeCategory, makeLink, makeProduct, renderWithProviders } from '@/test
 import { CustomPage } from './CustomPage'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
+import { ProductPage } from './ProductPage'
 
 const accessories = makeCategory({ id: 'cat-1', name: 'Accessories', slug: 'accessories' })
 const decor = makeCategory({ id: 'cat-2', name: 'Home Decor', slug: 'home-decor', sort_order: 2 })
@@ -36,6 +37,7 @@ function App() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="p/:slug" element={<ProductPage />} />
         <Route path=":slug" element={<CustomPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -264,5 +266,52 @@ describe('menu, announcement and footer from the settings', () => {
     const el = screen.getByRole('contentinfo')
     expect(within(el).queryByRole('list', { name: 'Contact us' })).toBeNull()
     expect(within(el).queryByRole('list', { name: 'We accept' })).toBeNull()
+  })
+
+  it('shows active contact links in both the footer and inquiry, with YouTube under Social media', async () => {
+    const user = userEvent.setup()
+    const whatsapp = makeLink({ id: 'wa', platform: 'whatsapp', value: '919876543210', label: 'Chat on WhatsApp' })
+    const youtube = makeLink({ id: 'yt', platform: 'youtube', value: 'https://www.youtube.com/channel/UCsample', label: 'Visit YouTube channel', is_primary: false })
+    const hidden = makeLink({ id: 'hidden', label: 'Hidden Instagram', is_active: false })
+    renderWithProviders(<App />, {
+      route: '/p/leather-watch',
+      data: { ...base, products: [{ ...watch, price_type: 'inquiry', price: null }], contacts: [whatsapp, youtube, hidden] },
+    })
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByRole('link', { name: whatsapp.label })).toHaveAttribute('href', 'https://wa.me/919876543210')
+    const social = within(footer.getByRole('list', { name: 'Social media' }))
+    expect(social.getByRole('link', { name: youtube.label })).toHaveAttribute('href', youtube.value)
+    expect(footer.queryByRole('link', { name: hidden.label })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Inquire about Leather Watch' }))
+    const inquiry = within(await screen.findByRole('dialog'))
+    expect(inquiry.getByRole('link', { name: whatsapp.label }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/)
+    expect(inquiry.getByRole('link', { name: youtube.label })).toHaveAttribute('href', youtube.value)
+    expect(inquiry.queryByRole('link', { name: hidden.label })).toBeNull()
+  })
+
+  it('only turns linked payment methods into clickable footer badges', () => {
+    renderWithProviders(<App />, { data: {
+      ...base,
+      payments: [
+        { id: 'p', kind: 'paypal', label: 'PayPal', note: '', url: 'https://payment.example/owner', sort_order: 1, is_active: true },
+        { id: 'c', kind: 'cash', label: 'Cash', note: '', sort_order: 2, is_active: true },
+      ],
+    } })
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByRole('link', { name: 'PayPal' })).toHaveAttribute('href', 'https://payment.example/owner')
+    expect(footer.getByText('Cash')).toBeVisible()
+    expect(footer.queryByRole('link', { name: 'Cash' })).toBeNull()
+  })
+
+  it('uses the owner’s homepage heading defaults unless a block sets its own title', () => {
+    renderWithProviders(<App />, { data: {
+      ...base,
+      pages: [home([block('featured_products'), block('categories'), block('categories', { title: 'Category spotlight' })])],
+      labels: { 'home.featured': 'Top picks', 'home.categories': 'Browse collections' },
+    } })
+    for (const name of ['Top picks', 'Browse collections', 'Category spotlight']) {
+      expect(screen.getByRole('heading', { name })).toBeVisible()
+    }
   })
 })

@@ -91,7 +91,7 @@ export function ContactsPage() {
     <div>
       <AdminPageHeader
         title="Contact links"
-        description="These buttons appear when a visitor taps Buy now or Inquire."
+        description="Visible links appear in product inquiries and in the footer when footer links are enabled. Add YouTube here to show a channel link under Social media."
         actions={
           <Button
             onClick={() => {

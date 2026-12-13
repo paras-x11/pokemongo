@@ -27,6 +27,7 @@ export function paymentToForm(m?: PaymentMethod | null, nextSort = 1): PaymentFo
     kind: m?.kind ?? 'paypal',
     label: m?.label ?? PAYMENT_KIND_INFO.paypal.name,
     note: m?.note ?? '',
+    url: m?.url ?? '',
     sort_order: String(m?.sort_order ?? nextSort),
     is_active: m?.is_active ?? true,
   }
@@ -96,6 +97,9 @@ export function PaymentForm({
         hint={info.noteExample ? `A short line under the name. Example: ${info.noteExample}` : 'A short line under the name.'}
       >
         <Input id="pm-note" placeholder={info.noteExample} {...register('note')} aria-invalid={!!errors.note} />
+      </Field>
+      <Field label="Footer link (optional)" htmlFor="pm-url" error={errors.url?.message} hint="Opens from the footer payment badge when you enter an HTTPS address.">
+        <Input id="pm-url" type="url" placeholder="https://example.com/..." {...register('url')} aria-invalid={!!errors.url} />
       </Field>
       <Field label="Sort order" htmlFor="pm-sort" error={errors.sort_order?.message} hint="Lower numbers appear first.">
         <Input id="pm-sort" inputMode="numeric" className="max-w-32" {...register('sort_order')} />
@@ -191,7 +195,7 @@ export function PaymentsPage() {
         </p>
         <p>
           Where it shows: on the product page and in the Buy window of products that have a fixed price, and as small names in the footer. Products without a price
-          do not show it on the product page.
+          do not show it on the product page. Add a footer link to make the payment name clickable there.
         </p>
         <p>
           The sentence under the list ("You do not pay on this website...") and the title "We accept" can be changed in <strong>Texts</strong>.

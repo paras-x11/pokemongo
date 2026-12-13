@@ -108,10 +108,11 @@ describe('PaymentsPage', () => {
     await user.selectOptions(within(dialog).getByLabelText('Type'), 'venmo')
     expect(within(dialog).getByLabelText('Name shown to visitors')).toHaveValue('Venmo')
     await user.type(within(dialog).getByLabelText('Note (optional)'), 'US only')
+    await user.type(within(dialog).getByLabelText('Footer link (optional)'), 'https://payment.example/venmo')
     await user.click(within(dialog).getByRole('button', { name: 'Save payment method' }))
     await waitFor(() => expect(api.createPaymentMethod).toHaveBeenCalledTimes(1))
     expect(api.createPaymentMethod).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'venmo', label: 'Venmo', note: 'US only', is_active: true, sort_order: 4 }),
+      expect.objectContaining({ kind: 'venmo', label: 'Venmo', note: 'US only', url: 'https://payment.example/venmo', is_active: true, sort_order: 4 }),
     )
   })
 

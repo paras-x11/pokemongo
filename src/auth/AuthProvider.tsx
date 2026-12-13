@@ -102,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       throw new Error('Local sign-in is only available on the local dev server.')
     }
+    clearToken()
     setGitHubSession(null)
     setLocalMode(true)
     setSession(LOCAL_USER)

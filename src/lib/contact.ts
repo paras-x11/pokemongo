@@ -9,6 +9,8 @@ export interface PlatformInfo {
   defaultLabel: string
   /** Whether the link can carry the product message automatically. */
   prefillsMessage: boolean
+  /** A public profile people visit or follow. */
+  profile?: boolean
   /** Tailwind classes for the brand-coloured button. */
   buttonClass: string
 }
@@ -60,6 +62,7 @@ export const PLATFORM_INFO: Record<ContactPlatform, PlatformInfo> = {
     hint: 'Your Snapchat username (the part after snapchat.com/add/)',
     placeholder: 'yourusername',
     defaultLabel: 'Add us on Snapchat',
+    profile: true,
     prefillsMessage: false,
     buttonClass: 'bg-[#fffc00] text-black hover:brightness-95',
   },
@@ -68,6 +71,7 @@ export const PLATFORM_INFO: Record<ContactPlatform, PlatformInfo> = {
     hint: 'Your TikTok username, without @',
     placeholder: 'yourusername',
     defaultLabel: 'Follow on TikTok',
+    profile: true,
     prefillsMessage: false,
     buttonClass: 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200',
   },
@@ -81,9 +85,10 @@ export const PLATFORM_INFO: Record<ContactPlatform, PlatformInfo> = {
   },
   youtube: {
     name: 'YouTube',
-    hint: 'Your YouTube handle, without @',
+    hint: 'Your YouTube handle or full channel link',
     placeholder: 'yourchannel',
-    defaultLabel: 'Watch on YouTube',
+    defaultLabel: 'Visit YouTube channel',
+    profile: true,
     prefillsMessage: false,
     buttonClass: 'bg-[#ff0000] text-white hover:brightness-110',
   },
@@ -92,6 +97,7 @@ export const PLATFORM_INFO: Record<ContactPlatform, PlatformInfo> = {
     hint: 'The last part of your profile address: linkedin.com/in/<this part>',
     placeholder: 'your-name-123456',
     defaultLabel: 'Connect on LinkedIn',
+    profile: true,
     prefillsMessage: false,
     buttonClass: 'bg-[#0a66c2] text-white hover:brightness-110',
   },
@@ -161,11 +167,18 @@ const USERNAME_RULES: Partial<Record<ContactPlatform, { re: RegExp; message: str
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const YOUTUBE_PROFILE = /^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[A-Za-z0-9._-]{3,30}|(?:channel|c|user)\/[A-Za-z0-9._-]{1,100})(?=\/|[?#]|$)/i
+const YOUTUBE_CHANNEL = /^https:\/\/www\.youtube\.com\/(?:channel|c|user)\/[A-Za-z0-9._-]{1,100}$/i
 
 /** Clean up what the admin typed: strip "@", spaces, and profile URL prefixes. */
 export function normalizeContactValue(platform: ContactPlatform, raw: string): string {
   let v = raw.trim()
   switch (platform) {
+    case 'youtube': {
+      const profile = YOUTUBE_PROFILE.exec(v)?.[1]
+      if (profile && !profile.startsWith('@')) return `https://www.youtube.com/${profile}`
+      return (profile ?? v).replace(/^@+/, '')
+    }
     case 'instagram':
     case 'x':
     case 'telegram':
@@ -173,11 +186,10 @@ export function normalizeContactValue(platform: ContactPlatform, raw: string): s
     case 'snapchat':
     case 'tiktok':
     case 'threads':
-    case 'youtube':
     case 'linkedin': {
       // Accept a pasted profile URL like https://instagram.com/name/
       v = v.replace(
-        /^(https?:\/\/)?(www\.|m\.)?(instagram\.com|ig\.me\/m|x\.com|twitter\.com|t\.me|facebook\.com|m\.me|snapchat\.com\/add|tiktok\.com|threads\.(?:net|com)|youtube\.com|linkedin\.com\/in)\//i,
+        /^(https?:\/\/)?(www\.|m\.)?(instagram\.com|ig\.me\/m|x\.com|twitter\.com|t\.me|facebook\.com|m\.me|snapchat\.com\/add|tiktok\.com|threads\.(?:net|com)|linkedin\.com\/in)\//i,
         '',
       )
       v = v.replace(/[/?#].*$/, '')
@@ -199,6 +211,7 @@ export function normalizeContactValue(platform: ContactPlatform, raw: string): s
 /** Returns an error message, or null when the (normalized) value is valid. */
 export function validateContactValue(platform: ContactPlatform, value: string): string | null {
   if (!value) return 'Enter a value.'
+  if (platform === 'youtube' && YOUTUBE_CHANNEL.test(value)) return null
   const rule = USERNAME_RULES[platform]
   if (rule) return rule.re.test(value) ? null : rule.message
   switch (platform) {
@@ -254,7 +267,7 @@ export function buildContactUrl(
     case 'threads':
       return `https://www.threads.com/@${enc(value)}`
     case 'youtube':
-      return `https://www.youtube.com/@${enc(value)}`
+      return YOUTUBE_CHANNEL.test(value) ? value : `https://www.youtube.com/@${enc(value)}`
     case 'linkedin':
       return `https://www.linkedin.com/in/${enc(value)}`
     case 'email': {

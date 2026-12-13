@@ -24,8 +24,8 @@ export const LABEL_DEFS = [
   { key: 'search.button', text: 'Search', group: 'Header and menu', where: 'Search button (read by screen readers on phones)' },
   // ---- Home page
   { key: 'home.browse', text: 'Browse products', group: 'Home page', where: 'White button on the home banner' },
-  { key: 'home.featured', text: 'Featured', group: 'Home page', where: 'Title above the featured products' },
-  { key: 'home.categories', text: 'Shop by category', group: 'Home page', where: 'Title above the category cards' },
+  { key: 'home.featured', text: 'Featured', group: 'Home page', where: 'Featured products heading' },
+  { key: 'home.categories', text: 'Shop by category', group: 'Home page', where: 'Shop by category heading' },
   { key: 'home.view_all', text: 'View all', group: 'Home page', where: 'Link next to a section title' },
   { key: 'home.no_products_title', text: 'No products yet', group: 'Home page', where: 'Shown when the shop has no products' },
   { key: 'home.no_products_text', text: 'New products are on the way. Check back soon.', group: 'Home page', where: 'Under "No products yet"' },
@@ -53,6 +53,9 @@ export const LABEL_DEFS = [
   { key: 'contact.message_title', text: 'Your message', group: 'Contact window', where: 'Title of the ready-made message box' },
   { key: 'contact.copy', text: 'Copy message', group: 'Contact window', where: 'Button that copies the message' },
   { key: 'contact.copy_hint', text: "Instagram can't fill in messages for you. We copy it when you tap the button, so just paste it in the chat.", group: 'Contact window', where: 'Help text under the Copy button' },
+  // ---- Footer
+  { key: 'footer.contacts', text: 'Contact us', group: 'Footer', where: 'Heading above the footer contact links' },
+  { key: 'footer.social', text: 'Social media', group: 'Footer', where: 'Heading above the footer profile links' },
   // ---- Payments
   { key: 'payments.title', text: 'We accept', group: 'Payments', where: 'Title above the list of payment methods' },
   { key: 'payments.note', text: 'You do not pay on this website. Message us and we will arrange the payment with you in the chat.', group: 'Payments', where: 'Under the payment methods in the contact window and on the product page' },

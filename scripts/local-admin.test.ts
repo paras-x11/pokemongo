@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLocalAdmin, hashPassword, verifyPassword } from '../vite-plugins/local-admin-core'
+import { readLocalAdminHash } from '../vite-plugins/local-admin'
 // @ts-expect-error plain JS helper without types
 import { hashPassword as scriptHash, setEnvValue } from './local-password.mjs'
 import { readSampleStore } from './test-fixtures/sample-store.mjs'
@@ -43,6 +44,17 @@ describe('password hashing', () => {
   })
   it('the setup script and the server use the same format', () => {
     expect(verifyPassword(PASSWORD, scriptHash(PASSWORD))).toBe(true)
+  })
+  it('reads an existing scrypt hash from the env file byte for byte', () => {
+    vi.stubEnv('LOCAL_ADMIN_HASH', undefined)
+    try {
+      const hash = scriptHash(PASSWORD, Buffer.alloc(16, 0xab))
+      writeFileSync(join(root, '.env'), setEnvValue('VITE_ADMIN_PATH=sample\n', 'LOCAL_ADMIN_HASH', hash))
+      expect(readLocalAdminHash(root, 'development')).toBe(hash)
+      expect(verifyPassword(PASSWORD, readLocalAdminHash(root, 'development')!)).toBe(true)
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
   it('refuses a broken stored value', () => {
     expect(verifyPassword(PASSWORD, 'nonsense')).toBe(false)

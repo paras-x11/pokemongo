@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Home, Menu, MessageCircle, Search, ShoppingBag, Store, X } from 'lucide-react'
 import { useContactLinks, useLabels, usePublicLayout, usePublicPages, useResolveLink, useSiteSettings } from '@/hooks/queries'
 import { useFavicon } from '@/hooks/useDocumentTitle'
-import { buildContactUrl, orderContactLinks } from '@/lib/contact'
+import { PLATFORM_INFO, buildContactUrl, orderContactLinks } from '@/lib/contact'
 import { searchUrl } from '@/lib/filter'
 import { fillCopyright } from '@/lib/links'
 import { displaySiteName } from '@/lib/site'
@@ -187,12 +187,17 @@ function BottomBar() {
 function Footer({ footer }: { footer: FooterConfig }) {
   const { data: settings, isLoading } = useSiteSettings()
   const { data: links } = useContactLinks()
+  const t = useLabels()
   const resolve = useResolveLink()
   // While the name is still loading, leave it out instead of showing a wrong one.
   const name = isLoading ? '' : displaySiteName(settings)
-  const social = orderContactLinks(links ?? [])
+  const footerLinks = orderContactLinks(links ?? [])
     .map((l) => ({ l, url: buildContactUrl(l) }))
     .filter((x): x is { l: ContactLink; url: string } => x.url !== null)
+  const contactGroups = [
+    { key: 'contact', title: t('footer.contacts'), links: footerLinks.filter(({ l }) => !PLATFORM_INFO[l.platform].profile) },
+    { key: 'social', title: t('footer.social'), links: footerLinks.filter(({ l }) => PLATFORM_INFO[l.platform].profile) },
+  ]
   const text = footer.text.trim() || settings?.footer_text || settings?.tagline
   const columns = footer.columns
     .map((c) => ({
@@ -207,24 +212,26 @@ function Footer({ footer }: { footer: FooterConfig }) {
         <div className="space-y-3">
           <Brand />
           {text && <p className="max-w-md text-sm text-muted-foreground">{text}</p>}
-          {footer.show_contacts && social.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="Contact us">
-              {social.map(({ l, url }) => (
-                <li key={l.id}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={l.label}
-                    aria-label={l.label}
-                    className="grid size-11 place-items-center rounded-full border bg-background text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary"
-                  >
-                    <PlatformIcon platform={l.platform} className="size-4.5" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          {footer.show_contacts && contactGroups.filter((group) => group.links.length > 0).map(({ key, title, links }) => (
+            <div key={key}>
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+              <ul className="flex flex-wrap gap-2" aria-label={title}>
+                {links.map(({ l, url }) => (
+                  <li key={l.id}>
+                    <a
+                      href={url}
+                      target={l.platform === 'phone' || l.platform === 'email' ? undefined : '_blank'}
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    >
+                      <PlatformIcon platform={l.platform} className="size-4 shrink-0" />
+                      <span className="wrap-anywhere">{l.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
         {columns.length > 0 && (
           <div className="grid flex-1 grid-cols-1 gap-2 md:max-w-2xl md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] md:gap-8">

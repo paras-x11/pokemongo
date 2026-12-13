@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
@@ -23,7 +23,9 @@ function renderLogin(signIn = vi.fn().mockResolvedValue(undefined), session: Ret
 beforeEach(() => {
   localStorage.clear()
   sessionStorage.clear()
+  vi.stubEnv('DEV', false)
 })
+afterEach(() => vi.unstubAllEnvs())
 
 describe('LoginPage', () => {
   it('explains how to get the token and links to a pre-filled GitHub page', () => {
@@ -131,6 +133,7 @@ describe('LoginPage', () => {
   })
 
   describe('local password (dev server only)', () => {
+    beforeEach(() => vi.stubEnv('DEV', true))
     function renderWithLocal(signInLocal: (password: string) => Promise<void>, signIn = vi.fn()) {
       renderWithProviders(
         <Routes>
@@ -141,15 +144,15 @@ describe('LoginPage', () => {
       )
     }
 
-    it('a value that is not a GitHub token is tried as the local password', async () => {
+    it('uses the local password field by default and accepts token-like passwords unchanged', async () => {
       const user = userEvent.setup()
       const signInLocal = vi.fn<(password: string) => Promise<void>>().mockResolvedValue(undefined)
       const signIn = vi.fn()
       renderWithLocal(signInLocal, signIn)
-      await user.type(screen.getByLabelText('GitHub token'), 'my local password')
+      await user.type(screen.getByLabelText('Local password'), 'github_pat_local_password')
       await user.click(screen.getByRole('button', { name: 'Sign in' }))
       await screen.findByText('Dashboard')
-      expect(signInLocal).toHaveBeenCalledWith('my local password')
+      expect(signInLocal).toHaveBeenCalledWith('github_pat_local_password')
       expect(signIn).not.toHaveBeenCalled()
     })
 
@@ -158,6 +161,7 @@ describe('LoginPage', () => {
       const user = userEvent.setup()
       const signInLocal = vi.fn<(password: string) => Promise<void>>()
       renderWithLocal(signInLocal, vi.fn().mockResolvedValue(undefined))
+      await user.click(screen.getByRole('button', { name: 'Use GitHub token' }))
       await user.type(screen.getByLabelText('GitHub token'), TOKEN)
       await user.click(screen.getByRole('button', { name: 'Sign in' }))
       expect(signInLocal).not.toHaveBeenCalled()
@@ -166,7 +170,7 @@ describe('LoginPage', () => {
     it('shows the reason when the local password is wrong', async () => {
       const user = userEvent.setup()
       renderWithLocal(vi.fn().mockRejectedValue(new Error('Wrong password.')))
-      await user.type(screen.getByLabelText('GitHub token'), 'not the password')
+      await user.type(screen.getByLabelText('Local password'), 'not the password')
       await user.click(screen.getByRole('button', { name: 'Sign in' }))
       expect(await screen.findByText('Wrong password.')).toBeInTheDocument()
     })

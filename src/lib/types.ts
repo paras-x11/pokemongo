@@ -97,6 +97,8 @@ export interface PaymentMethod {
   label: string
   /** Short extra line, for example "India customers only". */
   note: string
+  /** Optional external link for the footer badge. */
+  url?: string
   sort_order: number
   is_active: boolean
 }

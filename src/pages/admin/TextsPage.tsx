@@ -70,6 +70,7 @@ export function TextsPage() {
           Every box shows a text of the website. The grey text inside an empty box is the standard text. Type your own words to replace it, or press the arrow button
           to go back to the standard one.
         </p>
+        <p>To rename Featured or Shop by category, use the Home page group. If that section has its own Title in the page editor, change it there.</p>
         <p>
           Words in curly braces, like <code>{'{left}'}</code>, are filled in by the website (for example the number of products left). Keep them in your text if you
           want the number to show.

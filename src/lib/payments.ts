@@ -28,6 +28,17 @@ export const PAYMENT_KIND_INFO: Record<PaymentKind, PaymentKindInfo> = {
 
 export const PAYMENT_KIND_LIST = PAYMENT_KINDS
 
+export function paymentLink(value: string | undefined): string | null {
+  const link = value?.trim()
+  if (!link || link.length > 2048 || !/^https:\/\//i.test(link) || /\s/.test(link)) return null
+  try {
+    const url = new URL(link)
+    return url.username || url.password ? null : url.href
+  } catch {
+    return null
+  }
+}
+
 /** Used when a store file has no "payments" yet. */
 export const DEFAULT_PAYMENTS: PaymentMethod[] = [
   { id: 'default-paypal', kind: 'paypal', label: 'PayPal', note: '', sort_order: 1, is_active: true },

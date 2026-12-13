@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { CONTACT_PLATFORMS, PAYMENT_KINDS } from './types'
 import { SLUG_PATTERN } from './slug'
 import { normalizeContactValue, validateContactValue } from './contact'
+import { paymentLink } from './payments'
 
 const slugField = z
   .string()
@@ -121,6 +122,7 @@ export const paymentFormSchema = z.object({
   kind: z.enum(PAYMENT_KINDS),
   label: z.string().trim().min(1, 'Enter a name.').max(40, 'Keep the name under 40 characters.'),
   note: z.string().trim().max(120, 'Keep the note under 120 characters.'),
+  url: z.string().trim().refine((value) => !value || paymentLink(value) !== null, 'Enter a valid HTTPS link.').optional(),
   sort_order: sortOrderField,
   is_active: z.boolean(),
 })
@@ -132,6 +134,7 @@ export function toPaymentInput(v: PaymentFormValues) {
     kind: v.kind,
     label: v.label.trim(),
     note: v.note.trim(),
+    url: paymentLink(v.url) ?? undefined,
     sort_order: Number(v.sort_order),
     is_active: v.is_active,
   }

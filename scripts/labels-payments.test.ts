@@ -71,6 +71,8 @@ describe('store file with labels and payments', () => {
     expect(bad({ kind: 'bitpay' as never })[0]).toMatch(/kind must be one of/)
     expect(bad({ label: '' })[0]).toMatch(/name must be 1 to 40/)
     expect(bad({ note: 'x'.repeat(121) })[0]).toMatch(/note/)
+    expect(bad({ url: 'https://payment.example/owner' })).toEqual([])
+    expect(bad({ url: 'http://payment.example/owner' })[0]).toMatch(/valid HTTPS link/)
     expect(bad({ id: '' })[0]).toMatch(/id is missing/)
     expect(validateStore({ ...sample, payments: 'paypal' })[0]).toMatch(/must be a list/)
   })
@@ -114,6 +116,7 @@ describe('new contact platforms', () => {
     ['tiktok', 'https://www.tiktok.com/@my.shop?lang=en', 'my.shop'],
     ['threads', 'https://www.threads.net/@my.shop', 'my.shop'],
     ['youtube', 'https://youtube.com/@myshop/videos', 'myshop'],
+    ['youtube', 'https://youtube.com/channel/UCmyShop?si=example', 'https://www.youtube.com/channel/UCmyShop'],
     ['linkedin', 'https://www.linkedin.com/in/my-shop-123/', 'my-shop-123'],
     ['tiktok', '@my.shop', 'my.shop'],
   ] as const)('%s accepts a pasted profile address', (platform, pasted, clean) => {
@@ -124,6 +127,7 @@ describe('new contact platforms', () => {
     expect(validateContactValue('snapchat', '1abc')).toMatch(/Snapchat/)
     expect(validateContactValue('tiktok', 'a')).toMatch(/TikTok/)
     expect(validateContactValue('youtube', 'a b')).toMatch(/YouTube/)
+    expect(buildContactUrl({ platform: 'youtube', value: 'https://youtube.com/watch?v=sample' })).toBeNull()
     expect(buildContactUrl({ platform: 'linkedin', value: 'x' })).toBeNull()
   })
 })

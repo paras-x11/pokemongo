@@ -310,7 +310,7 @@ describe('FooterPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<FooterPage />, { auth: owner, data: { ...data, layout } })
     expect(screen.getByText(/Now it reads: © \d{4} My Store/)).toBeInTheDocument()
-    await user.click(screen.getByRole('switch', { name: 'Show the contact icons' }))
+    await user.click(screen.getByRole('switch', { name: 'Show contact and social links' }))
     await user.click(screen.getByRole('button', { name: 'Save footer' }))
     await waitFor(() => expect(api.updateFooter).toHaveBeenCalled())
     expect(api.updateFooter.mock.calls[0][0]).toMatchObject({ show_contacts: false, show_payments: true })

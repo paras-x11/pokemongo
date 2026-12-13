@@ -2,11 +2,25 @@
  * Dev-server only (`apply: 'serve'`): connects the admin panel to the local files so the owner can
  * sign in with a local password while running `npm run dev`. It is not part of the production build.
  */
+import { existsSync, readFileSync } from 'node:fs'
 import type { IncomingMessage } from 'node:http'
-import { loadEnv, type Plugin } from 'vite'
+import { join } from 'node:path'
+import { parseEnv } from 'node:util'
+import type { Plugin } from 'vite'
 import { createLocalAdmin } from './local-admin-core'
 
 const MAX_BODY = 40 * 1024 * 1024
+
+/** Follow Vite's file precedence without expanding the dollar signs in a scrypt hash. */
+export function readLocalAdminHash(root: string, mode: string): string | undefined {
+  if (process.env.LOCAL_ADMIN_HASH !== undefined) return process.env.LOCAL_ADMIN_HASH
+  for (const name of [`.env.${mode}.local`, `.env.${mode}`, '.env.local', '.env']) {
+    const path = join(root, name)
+    if (!existsSync(path)) continue
+    const hash = parseEnv(readFileSync(path, 'utf8')).LOCAL_ADMIN_HASH
+    if (hash !== undefined) return hash
+  }
+}
 
 function readBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolveBody, reject) => {
@@ -38,8 +52,8 @@ export function localAdminPlugin(): Plugin {
     name: 'local-admin',
     apply: 'serve',
     configureServer(server) {
-      const env = loadEnv(server.config.mode, server.config.root, '')
-      const admin = createLocalAdmin({ root: server.config.root, hash: env.LOCAL_ADMIN_HASH })
+      const { root, envDir, mode } = server.config
+      const admin = createLocalAdmin({ root, hash: envDir === false ? process.env.LOCAL_ADMIN_HASH : readLocalAdminHash(envDir, mode) })
 
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')

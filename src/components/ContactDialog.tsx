@@ -75,7 +75,8 @@ export function ContactOptions({
 
   function onLinkClick(link: ContactLink) {
     // Instagram, X, Telegram and Messenger can't prefill text, so copy it for the visitor.
-    if (!PLATFORM_INFO[link.platform].prefillsMessage) void handleCopy(true)
+    const platform = PLATFORM_INFO[link.platform]
+    if (!platform.prefillsMessage && !platform.profile) void handleCopy(true)
   }
 
   if (loading) {
