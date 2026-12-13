@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -84,7 +84,9 @@ describe('the built site', () => {
     try {
       execFileSync(process.execPath, [join(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js'), 'build', work, '--outDir', out, '--emptyOutDir'], { env, stdio: 'pipe', cwd: process.cwd() })
     } finally {
-      rmdirSync(join(work, 'node_modules')) // removes only the link (it fails on a real, full folder)
+      const dependencyLink = join(work, 'node_modules')
+      if (process.platform === 'win32') rmdirSync(dependencyLink)
+      else unlinkSync(dependencyLink)
       rmSync(work, { recursive: true, force: true })
     }
   }
@@ -114,7 +116,7 @@ describe('the built site', () => {
   it('refuses to build when a page takes the address of the admin panel', () => {
     let message = ''
     try {
-      build(store({ pages: [home(), page({ slug: 'secret-door' })] }))
+      build(store({ pages: [home(), page({ slug: 'secret-door' })] }), { VITE_ADMIN_PATH: ' /Secret-Door/ ' })
     } catch (e) {
       message = String((e as { stderr?: Buffer }).stderr ?? e)
     }
