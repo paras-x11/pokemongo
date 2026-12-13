@@ -1,30 +1,30 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { collectImageRefs, isAllowedImageRef, isMediaRef, validateStore } from '../src/lib/content-rules'
 import type { StoreData } from '../src/lib/types'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
-const real = (): StoreData => JSON.parse(readFileSync('public/content/store.json', 'utf8'))
+const sample = (): StoreData => JSON.parse(readSampleStore())
 const edit = (fn: (s: StoreData) => void) => {
-  const s = real()
+  const s = sample()
   fn(s)
   return validateStore(s)
 }
 
-describe('the committed store file', () => {
+describe('the sample catalogue', () => {
   it('is valid', () => {
-    expect(validateStore(real())).toEqual([])
+    expect(validateStore(sample())).toEqual([])
   })
 
   it('has neutral starting content (the owner sets the real name in Site settings)', () => {
-    const s = real()
+    const s = sample()
     expect(s.settings.site_name).toBe('My Store')
     expect(s.products.length).toBeGreaterThan(0)
     expect(s.categories.length).toBeGreaterThan(0)
   })
 
   it('has one product of each price type, so both buttons can be seen', () => {
-    const types = new Set(real().products.map((p) => p.price_type))
+    const types = new Set(sample().products.map((p) => p.price_type))
     expect(types).toEqual(new Set(['static', 'inquiry']))
   })
 })
@@ -53,7 +53,7 @@ describe('photo addresses', () => {
   })
 
   it('lists every photo used anywhere', () => {
-    const s = real()
+    const s = sample()
     s.settings.logo_url = 'media/logo.webp'
     s.settings.banner_url = 'https://x.example/b.webp'
     s.products[0].images = ['media/one.webp', 'media/two.webp']

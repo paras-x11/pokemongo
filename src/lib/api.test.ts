@@ -41,13 +41,15 @@ import { setGitHubSession } from './github'
 import { registerPending } from './pending-images'
 import type { StoreData } from './types'
 // @ts-expect-error plain .mjs fixture without type declarations
-import { createFakeGitHub, GOOD_TOKEN, OWNER, REPO, readRealStore } from '../../scripts/test-fixtures/fake-github.mjs'
+import { createFakeGitHub, GOOD_TOKEN, OWNER, REPO } from '../../scripts/test-fixtures/fake-github.mjs'
+// @ts-expect-error plain .mjs fixture without type declarations
+import { readSampleStore } from '../../scripts/test-fixtures/sample-store.mjs'
 
 type Fake = ReturnType<typeof createFakeGitHub>
 let fake: Fake
 
 function setup(mutateStore?: (s: StoreData) => void) {
-  const store = JSON.parse(readRealStore()) as StoreData
+  const store = JSON.parse(readSampleStore()) as StoreData
   mutateStore?.(store)
   fake = createFakeGitHub({ storeText: `${JSON.stringify(store, null, 2)}\n` })
   vi.stubGlobal('fetch', fake.fetch)

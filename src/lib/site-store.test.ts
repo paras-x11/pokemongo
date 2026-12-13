@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { publicMediaUrl, fetchPublicStore, mapStoreImages } from './store'
 import type { StoreData } from './types'
 // @ts-expect-error plain .mjs fixture without type declarations
-import { createFakeGitHub, readRealStore } from '../../scripts/test-fixtures/fake-github.mjs'
+import { createFakeGitHub } from '../../scripts/test-fixtures/fake-github.mjs'
+// @ts-expect-error plain .mjs fixture without type declarations
+import { readSampleStore } from '../../scripts/test-fixtures/sample-store.mjs'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -29,7 +31,7 @@ describe('loading the store for visitors', () => {
     const seen: RequestInit[] = []
     vi.stubGlobal('fetch', async (_input: string, init: RequestInit) => {
       seen.push(init)
-      return new Response(readRealStore(), { status: 200 })
+      return new Response(readSampleStore(), { status: 200 })
     })
     await fetchPublicStore()
     expect(seen[0].cache).toBe('no-cache')
@@ -56,7 +58,7 @@ describe('loading the store for visitors', () => {
 
 describe('photo addresses', () => {
   it('mapStoreImages changes every photo field and nothing else', () => {
-    const store = JSON.parse(readRealStore()) as StoreData
+    const store = JSON.parse(readSampleStore()) as StoreData
     store.settings.logo_url = 'media/logo.webp'
     store.products[0].images = ['media/a.webp', 'https://x.example/b.webp']
     const mapped = mapStoreImages(store, (v) => `<${v}>`)

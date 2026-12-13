@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { newBlock } from '../src/lib/blocks'
 import type { Page, StoreData } from '../src/lib/types'
 import { absoluteImage, buildSitemap, listRoutes } from '../vite-plugins/routes'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
-const sample = JSON.parse(readFileSync('public/content/store.json', 'utf8')) as StoreData
+const sample = JSON.parse(readSampleStore()) as StoreData
 const page = (over: Partial<Page> = {}): Page => ({ id: 'p1', title: 'Refund policy', slug: 'refund-policy', seo_description: 'How refunds work', is_home: false, is_active: true, blocks: [], ...over })
 const home = (): Page => page({ id: 'home', title: 'Home', slug: '', is_home: true, seo_description: 'The best store', blocks: [newBlock('hero')] })
 
@@ -76,7 +77,9 @@ describe('the built site', () => {
     // Build a copy of the project's data in a temporary folder: the real store.json is never touched.
     const work = mkdtempSync(join(tmpdir(), 'routes-src-'))
     for (const f of ['index.html', 'package.json', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'vite.config.ts']) cpSync(f, join(work, f))
-    for (const d of ['src', 'public', 'vite-plugins']) cpSync(d, join(work, d), { recursive: true })
+    for (const d of ['src', 'vite-plugins']) cpSync(d, join(work, d), { recursive: true })
+    mkdirSync(join(work, 'public', 'content'), { recursive: true })
+    for (const f of ['favicon.svg', 'theme.js']) cpSync(join('public', f), join(work, 'public', f))
     symlinkSync(join(process.cwd(), 'node_modules'), join(work, 'node_modules'), 'junction')
     writeFileSync(join(work, 'public', 'content', 'store.json'), JSON.stringify(storeData, null, 2))
     const env = { ...process.env, NODE_ENV: 'production', VITE_GITHUB_REPO: 'me/shop', BASE_PATH: 'shop', VITE_ADMIN_PATH: 'secret-door', ...extraEnv }

@@ -5,7 +5,7 @@ import { buildContactUrl, normalizeContactValue, validateContactValue } from '..
 import { normalizeStore } from '../src/lib/store'
 import { validateStore } from '../src/lib/content-rules'
 import type { PaymentMethod, StoreData } from '../src/lib/types'
-import { readFileSync } from 'node:fs'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
 describe('texts (labels)', () => {
   it('uses the default unless the owner set a text', () => {
@@ -46,7 +46,7 @@ describe('texts (labels)', () => {
   })
 })
 
-const sample = JSON.parse(readFileSync('public/content/store.json', 'utf8')) as StoreData
+const sample = JSON.parse(readSampleStore()) as StoreData
 
 describe('store file with labels and payments', () => {
   it('the sample file is valid', () => {

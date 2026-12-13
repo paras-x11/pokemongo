@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BLOCK_DEFS, BLOCK_LIST, collectBlockImages, defaultHomePage, mapImages, newBlock, validatePages } from '../src/lib/blocks'
 import { validateStore } from '../src/lib/content-rules'
@@ -8,8 +7,9 @@ import { isAllowedRichLink, parseInline, parseRichText } from '../src/lib/rich-t
 import { normalizeStore } from '../src/lib/store'
 import { BLOCK_TYPES, type Block, type Page, type StoreData } from '../src/lib/types'
 import { youtubeEmbedUrl, youtubeId } from '../src/lib/youtube'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
-const sample = JSON.parse(readFileSync('public/content/store.json', 'utf8')) as StoreData
+const sample = JSON.parse(readSampleStore()) as StoreData
 const clone = () => structuredClone(sample)
 const CAT = sample.categories[0].id
 const PROD = sample.products[0].id

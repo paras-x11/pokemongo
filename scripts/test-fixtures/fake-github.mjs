@@ -1,8 +1,7 @@
 // A small in-memory imitation of GitHub (the REST API + a GitHub Pages site), for tests only.
 // It behaves like the real Git Data API for everything this project uses: refs, commits, trees,
 // blobs and contents, including "not a fast forward" and "cannot delete a file that does not exist".
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readSampleStore } from './sample-store.mjs'
 
 export const OWNER = 'owner'
 export const REPO = 'my-store'
@@ -21,10 +20,6 @@ const text = (status, body, type = 'text/plain') => new Response(body, { status,
 
 const fakeSha = (n) => n.toString(16).padStart(40, '0')
 
-export function readRealStore() {
-  return readFileSync(join(process.cwd(), 'public', 'content', 'store.json'), 'utf8')
-}
-
 /**
  * options:
  *   storeText      initial public/content/store.json
@@ -39,7 +34,7 @@ export function readRealStore() {
  */
 export function createFakeGitHub(options = {}) {
   const o = {
-    storeText: readRealStore(),
+    storeText: readSampleStore(),
     files: {},
     branch: 'main',
     interfereOnce: false,

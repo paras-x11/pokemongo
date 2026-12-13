@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -17,6 +17,7 @@ import {
   runDoctor,
 } from './doctor.mjs'
 import { createFakeGitHub, GOOD_TOKEN, OWNER, REPO, SITE } from './test-fixtures/fake-github.mjs'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
 type Result = { level: string; title: string; detail?: string; fix?: string }
 const rules = { checkStoreFiles, validateStore }
@@ -27,7 +28,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'doctor-project-'))
   mkdirSync(join(root, 'public', 'content'), { recursive: true })
   mkdirSync(join(root, 'public', 'media'), { recursive: true })
-  cpSync('public/content/store.json', join(root, 'public', 'content', 'store.json'))
+  writeFileSync(join(root, 'public', 'content', 'store.json'), readSampleStore())
   writeFileSync(join(root, '.gitignore'), 'node_modules\n.env\ndocs/\n')
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))

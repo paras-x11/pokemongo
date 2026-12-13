@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createLocalAdmin, hashPassword, verifyPassword } from '../vite-plugins/local-admin-core'
 // @ts-expect-error plain JS helper without types
 import { hashPassword as scriptHash, setEnvValue } from './local-password.mjs'
+import { readSampleStore } from './test-fixtures/sample-store.mjs'
 
 const PASSWORD = 'a-long-test-password-1'
 const OK = { host: 'localhost:5173', 'x-local-admin': '1' }
@@ -16,8 +17,8 @@ let storeText: string
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'local-admin-'))
   mkdirSync(join(root, 'public', 'content'), { recursive: true })
-  cpSync(join(process.cwd(), 'public', 'content', 'store.json'), join(root, 'public', 'content', 'store.json'))
-  storeText = readFileSync(join(root, 'public', 'content', 'store.json'), 'utf8')
+  storeText = readSampleStore()
+  writeFileSync(join(root, 'public', 'content', 'store.json'), storeText)
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
