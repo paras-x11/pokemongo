@@ -74,7 +74,7 @@ export function TextsPage() {
           Words in curly braces, like <code>{'{left}'}</code>, are filled in by the website (for example the number of products left). Keep them in your text if you
           want the number to show.
         </p>
-        <p>Nothing changes on the website until you press Save. After saving, the website updates in about 2 minutes.</p>
+        <p>Press Save to apply the edits. Live changes appear when deployment finishes.</p>
       </HelpBox>
 
       <div className="relative mb-6 max-w-md">

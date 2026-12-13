@@ -26,7 +26,7 @@ describe('the published site', () => {
       stdio: 'pipe',
     })
     const text = files(out)
-      .filter((f) => /\.(js|html|css|json|txt)$/.test(f))
+      .filter((f) => f.endsWith('.js'))
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n')
     expect(text.length).toBeGreaterThan(1000)

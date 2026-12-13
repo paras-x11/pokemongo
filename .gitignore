@@ -8,7 +8,6 @@ coverage
 # Secrets: never commit these (the repo is public)
 .env
 .env.*
-!.env.example
 
 # Local-only documentation (includes the credentials list). Never pushed to GitHub.
 # Back this folder up yourself and copy it when moving to another PC.

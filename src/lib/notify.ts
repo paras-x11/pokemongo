@@ -13,7 +13,7 @@ export function savedToast(title: string, changed = true): void {
   }
   const url = actionsUrl()
   toast.success(title, {
-    description: 'Saved to GitHub. The public site updates in about 2 minutes.',
+    description: 'Saved to GitHub. The public site updates when deployment finishes.',
     action: url ? { label: 'Watch progress', onClick: () => window.open(url, '_blank', 'noopener,noreferrer') } : undefined,
   })
 }

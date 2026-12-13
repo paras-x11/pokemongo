@@ -12,7 +12,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ADMIN_SEGMENT, adminPath } from '@/lib/admin-path'
 import { createPage, deletePage, fetchAdminStore, reorderPages } from '@/lib/api'
 import { friendlyError } from '@/lib/errors'
-import { pageSlugProblem } from '@/lib/links'
+import { MAX_PAGE_SLUG_LENGTH, pageSlugProblem } from '@/lib/links'
 import { moveItem } from '@/lib/list'
 import { savedToast } from '@/lib/notify'
 import { countReferences, describeReferences } from '@/lib/references'
@@ -202,7 +202,7 @@ export function PagesPage() {
                 placeholder="Refund policy"
                 onChange={(e) => {
                   setTitle(e.target.value)
-                  if (!slugTouched) setSlug(slugify(e.target.value))
+                  if (!slugTouched) setSlug(slugify(e.target.value, MAX_PAGE_SLUG_LENGTH))
                 }}
               />
             </Field>
@@ -215,7 +215,7 @@ export function PagesPage() {
               <Input
                 id="pg-slug"
                 value={slug}
-                maxLength={60}
+                maxLength={MAX_PAGE_SLUG_LENGTH}
                 autoCapitalize="none"
                 onChange={(e) => {
                   setSlugTouched(true)

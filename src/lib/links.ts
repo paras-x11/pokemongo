@@ -105,10 +105,11 @@ export function targetPointsAt(target: LinkTarget | null | undefined, kind: 'cat
 
 /** Addresses a page may not use: they belong to the site itself. */
 export const RESERVED_PAGE_SLUGS = ['products', 'c', 'p', 'search', 'content', 'media', 'assets', 'admin', 'login', 'sitemap', 'index', '404']
+export const MAX_PAGE_SLUG_LENGTH = 60
 
 export function pageSlugProblem(slug: string): string | null {
   if (!SLUG_PATTERN.test(slug)) return 'The address may only have lowercase letters, numbers and dashes.'
-  if (slug.length > 60) return 'The address must be at most 60 characters.'
+  if (slug.length > MAX_PAGE_SLUG_LENGTH) return `The address must be at most ${MAX_PAGE_SLUG_LENGTH} characters.`
   if (RESERVED_PAGE_SLUGS.includes(slug)) return `"${slug}" is used by the site itself. Choose another address.`
   return null
 }

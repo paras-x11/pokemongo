@@ -5,9 +5,10 @@
  *  - Every admin write is ONE GitHub commit (see github.ts). The site goes live after it rebuilds.
  */
 import { PRODUCTS_IN_CATEGORY_MESSAGE, SLUG_USED_MESSAGE } from './content-rules'
+import { ADMIN_SEGMENT } from './admin-path'
 import { defaultHomePage } from './blocks'
 import { compactLabels } from './labels'
-import { RESERVED_PAGE_SLUGS, defaultFooter, defaultHeader, defaultShop, type LinkContext } from './links'
+import { MAX_PAGE_SLUG_LENGTH, defaultFooter, defaultHeader, defaultShop, pageSlugProblem, type LinkContext } from './links'
 import { removeReferences } from './references'
 import { slugify } from './slug'
 import { commitChange, readStoreAt, storedToRaw } from './github'
@@ -327,9 +328,12 @@ function demoteHome(pages: Page[], exceptId?: string): void {
   for (const p of pages) {
     if (!p.is_home || p.id === exceptId) continue
     p.is_home = false
-    const base = slugify(p.title) || 'home'
-    let slug = RESERVED_PAGE_SLUGS.includes(base) ? `${base}-page` : base
-    for (let i = 2; pages.some((x) => x !== p && !x.is_home && x.slug === slug); i++) slug = `${base}-${i}`
+    const base = slugify(p.title, MAX_PAGE_SLUG_LENGTH) || 'home'
+    let slug = base
+    for (let suffix = 2; pageSlugProblem(slug) || slug === ADMIN_SEGMENT || slugOfPageTaken(pages, slug, p.id); suffix++) {
+      const ending = `-${suffix}`
+      slug = `${slugify(base, MAX_PAGE_SLUG_LENGTH - ending.length)}${ending}`
+    }
     p.slug = slug
   }
 }
@@ -338,11 +342,18 @@ function slugOfPageTaken(pages: Page[], slug: string, exceptId?: string): boolea
   return pages.some((p) => !p.is_home && p.slug === slug && p.id !== exceptId)
 }
 
+function validatePageAddress(pages: Page[], slug: string, exceptId?: string): void {
+  const problem = pageSlugProblem(slug)
+  if (problem) throw new Error(problem)
+  if (slug === ADMIN_SEGMENT) throw new Error('This address is reserved for the admin panel. Choose another.')
+  if (slugOfPageTaken(pages, slug, exceptId)) throw new Error('That page address is already used. Choose a different one.')
+}
+
 export async function createPage(input: PageInput): Promise<Page> {
   const id = newId()
   await commitChange(`Add page: ${input.title}`, (d) => {
     const pages = pagesOf(d)
-    if (!input.is_home && slugOfPageTaken(pages, input.slug)) throw new Error('That page address is already used. Choose a different one.')
+    if (!input.is_home) validatePageAddress(pages, input.slug)
     if (input.is_home) demoteHome(pages)
     pages.push({ ...input, id })
   })
@@ -355,7 +366,7 @@ export async function updatePage(id: string, input: PageInput): Promise<void> {
     const pages = pagesOf(d)
     const i = pages.findIndex((p) => p.id === id)
     if (i < 0) throw new Error('That page no longer exists. Reload the page.')
-    if (!input.is_home && slugOfPageTaken(pages, input.slug, id)) throw new Error('That page address is already used. Choose a different one.')
+    if (!input.is_home) validatePageAddress(pages, input.slug, id)
     if (input.is_home) demoteHome(pages, id)
     pages[i] = { ...input, id }
     // there must always be a home page

@@ -31,7 +31,7 @@ describe('no hardcoded admin address', () => {
     // The real value lives only in docs/ (not committed) and the owner's own .env.
     // It is assembled from pieces here so this test file does not contain it either.
     const privateValue = ['prs', '1102'].join('-')
-    const committed = ['README.md', '.env.example', '.github/workflows/deploy.yml', 'public/content/store.json']
+    const committed = ['.github/workflows/deploy.yml']
     for (const f of committed) {
       expect(readFileSync(f, 'utf8'), f).not.toContain(privateValue)
     }

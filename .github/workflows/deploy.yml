@@ -1,8 +1,5 @@
 name: Deploy to GitHub Pages
 
-# Runs when code or store data is pushed to main. That includes every save in the admin panel,
-# because a save is a commit to public/content/store.json (and public/media for photos).
-# It needs NO secrets. Optional: a secret named VITE_ADMIN_PATH sets the admin panel address.
 on:
   push:
     branches: [main]
@@ -20,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      catalogue_sha256: ${{ steps.catalogue.outputs.sha256 }}
+      homepage_sha256: ${{ steps.catalogue.outputs.homepage_sha256 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -42,9 +42,6 @@ jobs:
           if [[ "$repo" == *.github.io ]]; then echo "path=/" >> "$GITHUB_OUTPUT"; else echo "path=/$repo/" >> "$GITHUB_OUTPUT"; fi
 
       - name: Build
-        # The build also checks public/content/store.json against the store rules and that every
-        # photo exists. If someone edited it by hand and broke it, the deploy stops here with a clear
-        # message and the live site stays as it was.
         env:
           BASE_PATH: ${{ steps.base.outputs.path }}
           VITE_GITHUB_REPO: ${{ github.repository }}
@@ -54,6 +51,14 @@ jobs:
             echo "::warning::The VITE_ADMIN_PATH secret is not set, so the admin panel is at the default /admin address."
           fi
           npm run build
+
+      - name: Record build checksums
+        id: catalogue
+        run: |
+          read -r hash _ < <(sha256sum dist/content/store.json)
+          echo "sha256=$hash" >> "$GITHUB_OUTPUT"
+          read -r hash _ < <(sha256sum dist/index.html)
+          echo "homepage_sha256=$hash" >> "$GITHUB_OUTPUT"
 
       - uses: actions/configure-pages@v6
 
@@ -70,3 +75,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Verify published site
+        shell: bash
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          CATALOGUE_SHA256: ${{ needs.build.outputs.catalogue_sha256 }}
+          HOMEPAGE_SHA256: ${{ needs.build.outputs.homepage_sha256 }}
+        run: |
+          published_hash() {
+            local path="$1" attempt="$2" output
+            output=$(curl --fail --silent --show-error --max-time 10 --header 'Cache-Control: no-cache' "${PAGE_URL%/}/${path}?verify=${GITHUB_SHA}-${attempt}" | sha256sum) || return 1
+            echo "${output%% *}"
+          }
+
+          for attempt in {1..16}; do
+            if catalogue=$(published_hash content/store.json "$attempt") && [[ "$catalogue" == "$CATALOGUE_SHA256" ]] &&
+               homepage=$(published_hash '' "$attempt") && [[ "$homepage" == "$HOMEPAGE_SHA256" ]]; then
+              echo "GitHub Pages is serving the homepage and catalogue from this build."
+              exit 0
+            fi
+            if [[ "$attempt" != 16 ]]; then sleep 10; fi
+          done
+          echo "::error::GitHub Pages did not serve the homepage and catalogue from this build within the verification window."
+          exit 1

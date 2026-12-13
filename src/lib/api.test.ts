@@ -390,6 +390,19 @@ describe('pages, menu and footer', () => {
     expect(pages.find((p: { id: string; is_home: boolean }) => p.id !== created.id && !p.is_home)?.slug ?? 'home').toMatch(/^home/)
   })
 
+  it('gives a former home page a valid unique address when its title is long', async () => {
+    const title = 'A'.repeat(80)
+    const occupied = 'a'.repeat(60)
+    const page = await createPage(pageInput({ slug: occupied }))
+    await updatePage('default-home', pageInput({ title, is_home: true, slug: '' }))
+    await updatePage(page.id, pageInput({ is_home: true, slug: '' }))
+    expect(fake.readStore().pages[0]).toMatchObject({
+      id: 'default-home',
+      is_home: false,
+      slug: `${'a'.repeat(58)}-2`,
+    })
+  })
+
   it('the home page cannot be deleted', async () => {
     const homeId = fake.readStore().pages?.find((p: { is_home: boolean }) => p.is_home)?.id ?? 'default-home'
     expect((await deletePage(homeId).catch((e) => e)).message).toMatch(/home page cannot be deleted/)

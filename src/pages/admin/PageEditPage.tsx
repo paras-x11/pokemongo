@@ -15,7 +15,7 @@ import { ADMIN_SEGMENT, adminPath } from '@/lib/admin-path'
 import { updatePage } from '@/lib/api'
 import { BLOCK_DEFS, BLOCK_LIST, mapImages, newBlock } from '@/lib/blocks'
 import { friendlyError } from '@/lib/errors'
-import { pageSlugProblem } from '@/lib/links'
+import { MAX_PAGE_SLUG_LENGTH, pageSlugProblem } from '@/lib/links'
 import { savedToast } from '@/lib/notify'
 import { getPending, registerPending } from '@/lib/pending-images'
 import type { Block, BlockType, Page } from '@/lib/types'
@@ -194,7 +194,7 @@ export function PageEditPage() {
             </Field>
             {!draft.is_home && (
               <Field label="Page address" htmlFor="pe-slug" error={slugProblem ?? undefined} hint={`The page is at /${draft.slug}. Changing it breaks links you shared before.`}>
-                <Input id="pe-slug" value={draft.slug} maxLength={60} autoCapitalize="none" onChange={(e) => setDraft({ ...draft, slug: e.target.value.toLowerCase() })} />
+                <Input id="pe-slug" value={draft.slug} maxLength={MAX_PAGE_SLUG_LENGTH} autoCapitalize="none" onChange={(e) => setDraft({ ...draft, slug: e.target.value.toLowerCase() })} />
               </Field>
             )}
             <Field label="Short description for search engines (optional)" htmlFor="pe-seo" hint="Shown in Google and when the link is shared. Up to 300 characters.">
