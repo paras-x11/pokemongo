@@ -33,6 +33,13 @@ describe('resolveAdminSegment', () => {
   it('accepts exactly 40 characters', () => {
     expect(resolveAdminSegment('a'.repeat(40))).toBe('a'.repeat(40))
   })
+
+  it('keeps public routes and asset directories available', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(resolveAdminSegment('/Products/')).toBe('admin')
+    expect(resolveAdminSegment('assets')).toBe('admin')
+    warn.mockRestore()
+  })
 })
 
 describe('adminPath (reads VITE_ADMIN_PATH when the app loads)', () => {

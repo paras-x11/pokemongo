@@ -27,7 +27,7 @@ export function setEnvValue(text, key, value) {
   return `${text}${sep}${line}\n`
 }
 
-function ask(question) {
+export function askHidden(question) {
   return new Promise((resolve, reject) => {
     const stdin = process.stdin
     if (!stdin.isTTY) return reject(new Error('Run this in a normal terminal window (it needs to hide what you type).'))
@@ -36,18 +36,20 @@ function ask(question) {
     stdin.resume()
     stdin.setEncoding('utf8')
     let value = ''
+    const finish = () => {
+      stdin.setRawMode(false)
+      stdin.pause()
+      stdin.off('data', onData)
+      process.stdout.write('\n')
+    }
     const onData = (chunk) => {
       for (const ch of chunk) {
         if (ch === '\r' || ch === '\n') {
-          stdin.setRawMode(false)
-          stdin.pause()
-          stdin.off('data', onData)
-          process.stdout.write('\n')
+          finish()
           return resolve(value)
         }
         if (ch === '\u0003') {
-          stdin.setRawMode(false)
-          process.stdout.write('\n')
+          finish()
           return reject(new Error('Cancelled.'))
         }
         if (ch === '\u007f' || ch === '\b') value = value.slice(0, -1)
@@ -60,9 +62,11 @@ function ask(question) {
 
 async function main() {
   const envPath = join(process.cwd(), '.env')
-  const first = await ask(`New local password (at least ${MIN} characters): `)
-  if (first.length < MIN) throw new Error(`The password must have at least ${MIN} characters.`)
-  const second = await ask('Type it again: ')
+  const first = await askHidden(`New local password (${MIN} to 200 characters): `)
+  if (first.length < MIN || first.length > 200 || !first.trim()) {
+    throw new Error(`Use ${MIN} to 200 characters and include at least one non-space character.`)
+  }
+  const second = await askHidden('Type it again: ')
   if (first !== second) throw new Error('The two passwords are not the same. Nothing was changed.')
   const text = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
   writeFileSync(envPath, setEnvValue(text, 'LOCAL_ADMIN_HASH', hashPassword(first)), 'utf8')

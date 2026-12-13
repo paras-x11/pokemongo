@@ -31,6 +31,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Test
+        run: npm test
+
       - name: Work out the base path
         id: base
         # A repo named <user>.github.io is served from "/", any other repo from "/<repo>/".

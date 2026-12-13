@@ -41,9 +41,14 @@ const photo = (bytes = [1, 2, 3, 4], type = 'image/webp') => new File([new Uint8
 
 describe('verifyOwner (who may open the admin panel)', () => {
   it('lets the owner in', async () => {
+    const before = fake.headSha()
     const r = await verifyOwner(GOOD_TOKEN, NAME)
     expect(r.user.login).toBe('owner')
     expect(r.repo).toEqual(repo)
+    expect(fake.headSha()).toBe(before)
+    expect(fake.calls.filter((c: { method: string }) => c.method !== 'GET')).toEqual([
+      expect.objectContaining({ method: 'POST', url: expect.stringMatching(/\/git\/blobs$/) }),
+    ])
   })
 
   it('refuses a collaborator who has write access but does not own the repository', async () => {

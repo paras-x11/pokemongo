@@ -70,8 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setMode('github')
       })
       .catch(() => {
-        clearToken() // expired, revoked, wrong repository or not the owner
-        setGitHubSession(null)
+        if (active) {
+          clearToken() // expired, revoked, wrong repository or not the owner
+          setGitHubSession(null)
+        }
       })
       .finally(() => active && setLoading(false))
     return () => {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,8 +23,12 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 function setup(now = () => 1_000_000) {
   const admin = createLocalAdmin({ root, hash: hashPassword(PASSWORD), now })
-  const call = (action: string, over: Partial<Parameters<typeof admin.handle>[0]> = {}) =>
-    admin.handle({ method: 'POST', action, headers: OK, remoteAddress: '127.0.0.1', body: undefined, ...over })
+  const call = (action: string, over: Partial<Parameters<typeof admin.handle>[0]> = {}) => {
+    const body = action === 'save' && over.body && typeof over.body === 'object'
+      ? { revision: createHash('sha256').update(storeText).digest('hex'), ...over.body }
+      : over.body
+    return admin.handle({ method: 'POST', action, headers: OK, remoteAddress: '127.0.0.1', ...over, body })
+  }
   const login = () => (call('login', { body: { password: PASSWORD } }).json as { session: string }).session
   return { admin, call, login }
 }
@@ -91,6 +96,7 @@ describe('who may call it', () => {
   it('refuses requests that come from another website', () => {
     const { call } = setup()
     expect(call('login', { headers: { ...OK, origin: 'https://evil.example' }, body: { password: PASSWORD } }).status).toBe(403)
+    expect(call('login', { headers: { ...OK, origin: 'http://localhost:5174' }, body: { password: PASSWORD } }).status).toBe(403)
     expect(call('login', { headers: { ...OK, origin: 'http://localhost:5173' }, body: { password: PASSWORD } }).status).toBe(200)
   })
   it('needs the custom header', () => {
@@ -106,6 +112,16 @@ describe('who may call it', () => {
 })
 
 describe('reading and saving', () => {
+  it('rejects a stale save and keeps the first change', () => {
+    const { call, login } = setup()
+    const headers = { ...OK, 'x-local-session': login() }
+    const { store, revision } = call('read', { method: 'GET', headers }).json as { store: { settings: { site_name: string } }; revision: string }
+    const first = { ...store, settings: { ...store.settings, site_name: 'First change' } }
+    const stale = { ...store, settings: { ...store.settings, site_name: 'Stale change' } }
+    expect(call('save', { headers, body: { revision, store: first } }).status).toBe(200)
+    expect(call('save', { headers, body: { revision, store: stale } }).status).toBe(409)
+    expect(call('read', { method: 'GET', headers }).json).toMatchObject({ store: first })
+  })
   const authed = (s: string) => ({ ...OK, 'x-local-session': s })
 
   it('reads the store file', () => {
@@ -158,11 +174,12 @@ describe('reading and saving', () => {
     const s = login()
     const store = JSON.parse(storeText)
     store.categories[0].image_url = 'media/keep.webp'
-    call('save', { headers: authed(s), body: { store, files: [{ name: 'keep.webp', base64: 'AAAA' }], remove: [] } })
-    call('save', { headers: authed(s), body: { store, files: [], remove: ['keep.webp'] } })
+    expect(call('save', { headers: authed(s), body: { store, files: [{ name: 'keep.webp', base64: 'AAAA' }], remove: [] } }).status).toBe(200)
+    const { revision } = call('read', { method: 'GET', headers: authed(s) }).json as { revision: string }
+    expect(call('save', { headers: authed(s), body: { revision, store, files: [], remove: ['keep.webp'] } }).status).toBe(200)
     expect(existsSync(join(root, 'public', 'media', 'keep.webp'))).toBe(true)
     store.categories[0].image_url = null
-    call('save', { headers: authed(s), body: { store, files: [], remove: ['keep.webp'] } })
+    expect(call('save', { headers: authed(s), body: { revision, store, files: [], remove: ['keep.webp'] } }).status).toBe(200)
     expect(existsSync(join(root, 'public', 'media', 'keep.webp'))).toBe(false)
   })
 

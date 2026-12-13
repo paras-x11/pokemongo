@@ -7,7 +7,7 @@
  *
  * All the rules live here as plain functions so they can be tested without a server.
  */
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { MEDIA_DIR, STORE_FILE, collectImageRefs, validateStore } from '../src/lib/content-rules'
@@ -20,6 +20,7 @@ const LOCK_MS = 5 * 60_000
 const SESSION_MS = 12 * 60 * 60_000
 const MAX_FILE_BYTES = 6 * 1024 * 1024
 const MEDIA_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:webp|jpe?g|png)$/
+const storeRevision = (text: string) => createHash('sha256').update(text).digest('hex')
 
 /** One-way hash of a password: `scrypt$<salt hex>$<hash hex>`. */
 export function hashPassword(password: string, salt = randomBytes(16)): string {
@@ -111,7 +112,8 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
   function readStore(): LocalResponse {
     if (!existsSync(storeFile)) return fail(404, `${STORE_FILE} was not found.`)
     try {
-      return reply(200, { store: JSON.parse(readFileSync(storeFile, 'utf8')) })
+      const text = readFileSync(storeFile, 'utf8')
+      return reply(200, { store: JSON.parse(text), revision: storeRevision(text) })
     } catch {
       return fail(500, `${STORE_FILE} is not valid JSON.`)
     }
@@ -120,11 +122,15 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
   function save(body: unknown): LocalResponse {
     const b = (typeof body === 'object' && body !== null ? body : {}) as {
       store?: unknown
+      revision?: unknown
       files?: { name?: unknown; base64?: unknown }[]
       remove?: unknown[]
     }
     const problems = validateStore(b.store)
     if (problems.length > 0) return reply(422, { error: problems[0], problems })
+    if (!existsSync(storeFile) || b.revision !== storeRevision(readFileSync(storeFile, 'utf8'))) {
+      return fail(409, 'The store changed while you were saving. Reload the page and try again.')
+    }
     const store = b.store as StoreData
 
     const writes: { path: string; bytes: Buffer }[] = []
@@ -165,7 +171,9 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
     if (!LOCAL_HOSTS.has(host)) return fail(403, 'Local login works only on localhost.')
     // 2. only pages of this same local site (stops other websites from calling it)
     const origin = req.headers.origin
-    if (origin && hostName(origin) !== host) return fail(403, 'Request from another site refused.')
+    if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) {
+      return fail(403, 'Request from another site refused.')
+    }
     if (req.headers['x-local-admin'] !== '1') return fail(403, 'Missing header.')
 
     if (req.action === 'login') {

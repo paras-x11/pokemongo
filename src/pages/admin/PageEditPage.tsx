@@ -13,10 +13,11 @@ import { useAllPages, useInvalidate } from '@/hooks/queries'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ADMIN_SEGMENT, adminPath } from '@/lib/admin-path'
 import { updatePage } from '@/lib/api'
-import { BLOCK_DEFS, BLOCK_LIST, newBlock } from '@/lib/blocks'
+import { BLOCK_DEFS, BLOCK_LIST, mapImages, newBlock } from '@/lib/blocks'
 import { friendlyError } from '@/lib/errors'
 import { pageSlugProblem } from '@/lib/links'
 import { savedToast } from '@/lib/notify'
+import { getPending, registerPending } from '@/lib/pending-images'
 import type { Block, BlockType, Page } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { NotFoundContent } from '@/pages/NotFoundPage'
@@ -234,7 +235,11 @@ export function PageEditPage() {
                 }}
                 onDelete={() => setBlocks(draft.blocks.filter((x) => x.id !== b.id))}
                 onDuplicate={() => {
-                  const copy: Block = { ...structuredClone(b), id: crypto.randomUUID() }
+                  const props = mapImages(b.props, (image) => {
+                    const pending = getPending(image)
+                    return pending ? registerPending(pending) : image
+                  })
+                  const copy: Block = { ...b, props, id: crypto.randomUUID() }
                   const next = [...draft.blocks]
                   next.splice(i + 1, 0, copy)
                   setBlocks(next)

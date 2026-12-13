@@ -5,6 +5,7 @@ import { Route, Routes } from 'react-router'
 import { adminPath } from '@/lib/admin-path'
 import { newBlock } from '@/lib/blocks'
 import { defaultFooter, defaultHeader } from '@/lib/links'
+import { discardPending, getPending, registerPending } from '@/lib/pending-images'
 import type { Page } from '@/lib/types'
 import { makeAuth, makeCategory, makeProduct, renderWithProviders } from '@/test/utils'
 
@@ -149,6 +150,33 @@ describe('PageEditPage', () => {
     editor([home(), page({ blocks: [newBlock('text', 'a')] })])
     await user.click(screen.getByRole('button', { name: 'Delete block 1' }))
     expect(screen.getByText(/no blocks yet/i)).toBeInTheDocument()
+  })
+
+  it('keeps the copied photo when removing the original pending photo', async () => {
+    const user = userEvent.setup()
+    const photo = new File(['image'], 'photo.webp', { type: 'image/webp' })
+    let count = 0
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL() { return `blob:page-photo-${++count}` }
+      static revokeObjectURL() {}
+    })
+
+    try {
+      const original = newBlock('image', 'photo')
+      original.props.image = registerPending(photo)
+      editor([home(), page({ blocks: [original] })])
+      await user.click(screen.getByRole('button', { name: 'Duplicate block 1' }))
+      await user.click(screen.getByRole('button', { name: /Edit block 1/ }))
+      await user.click(screen.getByRole('button', { name: 'Remove' }))
+      await user.click(screen.getByRole('button', { name: 'Save page' }))
+      await waitFor(() => expect(api.updatePage).toHaveBeenCalledTimes(1))
+      const saved = api.updatePage.mock.calls[0][1] as Page
+      expect(saved.blocks[0].props.image).toBeNull()
+      expect(getPending(String(saved.blocks[1].props.image))).toBe(photo)
+    } finally {
+      discardPending(['blob:page-photo-1', 'blob:page-photo-2'])
+      vi.unstubAllGlobals()
+    }
   })
 
   it('explains each block when it is opened', async () => {

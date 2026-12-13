@@ -76,9 +76,13 @@ export async function localLogout(): Promise<void> {
 }
 
 export async function localRead(): Promise<StoreData> {
-  return (await call<{ store: StoreData }>('read', 'GET')).store
+  return (await localSnapshot()).store
 }
 
-export async function localSave(store: StoreData, files: { name: string; base64: string }[], remove: string[]): Promise<void> {
-  await call('save', 'POST', { store, files, remove })
+export function localSnapshot(): Promise<{ store: StoreData; revision: string }> {
+  return call('read', 'GET')
+}
+
+export async function localSave(revision: string, store: StoreData, files: { name: string; base64: string }[], remove: string[]): Promise<void> {
+  await call('save', 'POST', { revision, store, files, remove })
 }

@@ -10,22 +10,8 @@
  * Use adminPath() instead.
  */
 
-const SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const MAX_LENGTH = 40
-export const DEFAULT_ADMIN_SEGMENT = 'admin'
-
-/** Clean up a raw value. Returns the default for anything empty or invalid. */
-export function resolveAdminSegment(raw: string | undefined | null): string {
-  const value = (raw ?? '').trim().toLowerCase().replace(/^\/+|\/+$/g, '')
-  if (!value) return DEFAULT_ADMIN_SEGMENT
-  if (value.length > MAX_LENGTH || !SEGMENT_PATTERN.test(value)) {
-    console.warn(
-      `VITE_ADMIN_PATH "${raw}" is not valid (use lowercase letters, numbers and single dashes, max ${MAX_LENGTH}). Using "${DEFAULT_ADMIN_SEGMENT}".`,
-    )
-    return DEFAULT_ADMIN_SEGMENT
-  }
-  return value
-}
+import { resolveAdminSegment } from './admin-segment'
+export { DEFAULT_ADMIN_SEGMENT, resolveAdminSegment } from './admin-segment'
 
 /** The admin address segment, e.g. "my-admin-1234" (no slashes). */
 export const ADMIN_SEGMENT = resolveAdminSegment(import.meta.env.VITE_ADMIN_PATH)

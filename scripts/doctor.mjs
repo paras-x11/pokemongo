@@ -10,8 +10,8 @@
 // api.github.com and is never printed.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
+import { askHidden } from './local-password.mjs'
 
 const TIMEOUT_MS = 20_000
 
@@ -21,7 +21,8 @@ const TIMEOUT_MS = 20_000
 export function resolveAdminSegment(raw) {
   const value = String(raw ?? '').trim().toLowerCase().replace(/^\/+|\/+$/g, '')
   if (!value) return { segment: 'admin', status: 'unset' }
-  if (value.length > 40 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)) return { segment: 'admin', status: 'invalid' }
+  const reserved = ['products', 'c', 'p', 'search', 'content', 'media', 'assets', 'login', 'sitemap', 'index', '404']
+  if (value.length > 40 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || reserved.includes(value)) return { segment: 'admin', status: 'invalid' }
   return { segment: value, status: 'ok' }
 }
 
@@ -204,7 +205,7 @@ export async function runDoctor({
   if (admin.status === 'unset') {
     r.add('warn', 'VITE_ADMIN_PATH is not set, so the admin panel is at /admin', { fix: 'Add VITE_ADMIN_PATH=<your-admin-path> to .env and as a GitHub secret.' })
   } else if (admin.status === 'invalid') {
-    r.add('fail', 'VITE_ADMIN_PATH is not valid, so the site falls back to /admin', { fix: 'Use only lowercase letters, numbers and single dashes, up to 40 characters.' })
+    r.add('fail', 'VITE_ADMIN_PATH is invalid or reserved, so the site falls back to /admin', { fix: 'Use an unused path with lowercase letters, numbers and single dashes, up to 40 characters.' })
   } else {
     r.add('pass', `Admin address: /${admin.segment}`)
   }
@@ -397,11 +398,11 @@ async function tokenChecks({ r, f, repo, token, now }) {
   }
   if (!info.ok) return r.add('fail', `GitHub answered ${info.status} for the repository`, { detail: info.data?.message })
 
-  if (info.data.owner?.login?.toLowerCase() === user.data.login.toLowerCase()) r.add('pass', 'This token belongs to the owner of the repository, so the admin panel will accept it')
+  if (info.data.owner?.login?.toLowerCase() === user.data.login.toLowerCase()) r.add('pass', 'This token belongs to the owner of the repository')
   else r.add('fail', `This token belongs to ${user.data.login}, but the repository belongs to ${info.data.owner?.login}. The admin panel only accepts the owner`, { fix: 'Sign in to GitHub as the owner and create the token there.' })
 
-  if (info.data.permissions?.push) r.add('pass', 'The token can write to the repository (Contents: Read and write)')
-  else r.add('fail', 'The token can only READ the repository, so saving would fail', { fix: 'Create a new token with "Contents: Read and write".' })
+  if (info.data.permissions?.push === false) r.add('fail', 'The account has no write access to the repository')
+  else r.add('info', 'Verify Contents: Read and write by signing in to the admin panel. This command only reads from GitHub.')
 
   const days = daysUntil(info.expires, now())
   if (days === null) r.add('info', 'GitHub did not report an expiry date for this token. Tokens without an expiry are riskier: prefer one that expires in 90 days.')
@@ -413,10 +414,10 @@ async function tokenChecks({ r, f, repo, token, now }) {
   if (repos.ok && Array.isArray(repos.data)) {
     const others = repos.data.filter((x) => x.full_name?.toLowerCase() !== `${repo.owner}/${repo.repo}`.toLowerCase() && x.permissions?.push)
     if (others.length > 0) {
-      r.add('warn', `This token can also write to ${others.length} other repositor${others.length === 1 ? 'y' : 'ies'}: ${others.slice(0, 3).map((x) => x.full_name).join(', ')}`, {
-        fix: 'A stolen token could change those too. Create a new token with "Only select repositories" and pick just this one, then delete the broad token on GitHub.',
+      r.add('warn', `GitHub lists ${others.length} other repositor${others.length === 1 ? 'y' : 'ies'} with account write access: ${others.slice(0, 3).map((x) => x.full_name).join(', ')}`, {
+        fix: 'Check the token settings. Choose "Only select repositories" and pick just this repository.',
       })
-    } else r.add('pass', 'The token can write to this repository only')
+    }
   }
 
   const collab = await github(f, `/repos/${repo.owner}/${repo.repo}/collaborators?per_page=100`, token)
@@ -440,21 +441,6 @@ const HELP = `Store doctor: checks your project, GitHub setup and live site.
   npm run doctor -- https://user.github.io/repo/ --token   + your admin token (you paste it)
 
 It only reads. It never changes anything on GitHub. Exit code 1 = problems were found.`
-
-function ask(question) {
-  return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout })
-    let answered = false
-    rl.question(question, (answer) => {
-      answered = true
-      rl.close()
-      resolve(answer.trim())
-    })
-    rl.on('close', () => {
-      if (!answered) resolve('')
-    })
-  })
-}
 
 /** Loads the real rules (TypeScript) through Vite, so the doctor and the build can never disagree. */
 async function loadRules(root) {
@@ -481,7 +467,7 @@ async function main() {
   if (args.unknown.length) console.log(`Unknown option(s): ${args.unknown.join(' ')}. See: npm run doctor -- --help\n`)
   const loaded = await loadRules(process.cwd())
   try {
-    const { exitCode } = await runDoctor({ args, rules: loaded.rules, prompt: ask })
+    const { exitCode } = await runDoctor({ args, rules: loaded.rules, prompt: askHidden })
     process.exitCode = exitCode
   } finally {
     await loaded.close()

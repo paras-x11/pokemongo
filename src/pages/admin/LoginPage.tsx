@@ -67,7 +67,7 @@ export function LoginPage() {
     if (import.meta.env.DEV && token.trim() && !GITHUB_TOKEN_START.test(token.trim())) {
       setBusy(true)
       try {
-        await signInLocal(token.trim())
+        await signInLocal(token)
         setToken('')
         navigate(from, { replace: true })
       } catch (err) {

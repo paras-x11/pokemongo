@@ -10,6 +10,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
+import { resolveAdminSegment } from '../src/lib/admin-segment'
 import { MEDIA_DIR, STORE_FILE, collectImageRefs, isMediaRef, validateStore } from '../src/lib/content-rules'
 import type { StoreData } from '../src/lib/types'
 import { injectMeta } from './inject-meta'
@@ -86,7 +87,7 @@ export function storePlugin(): Plugin {
     configResolved(config) {
       root = config.root
       outDir = resolve(config.root, config.build.outDir)
-      adminPath = String(config.env.VITE_ADMIN_PATH ?? process.env.VITE_ADMIN_PATH ?? 'admin').trim().replace(/^\/+|\/+$/g, '') || 'admin'
+      adminPath = resolveAdminSegment(config.env.VITE_ADMIN_PATH ?? process.env.VITE_ADMIN_PATH)
     },
 
     buildStart() {

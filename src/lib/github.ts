@@ -165,6 +165,11 @@ export async function verifyOwner(token: string, repoName: string): Promise<{ us
   if (repo.permissions && repo.permissions.push === false) {
     throw new GitHubError('forbidden', 403, 'This token can only read the repository. Create a token with "Contents: Read and write".')
   }
+  // Repository permissions describe the account. A fine-grained token can have less access.
+  // Reuse the existing store bytes to verify Contents: write without changing a file or branch.
+  const base = `/repos/${repo.owner.login}/${parsed.name}`
+  const content = await gh<string>(`${base}/contents/${STORE_FILE}`, { token, accept: 'application/vnd.github.raw+json' })
+  await gh(`${base}/git/blobs`, { method: 'POST', token, body: { content, encoding: 'utf-8' } })
   return {
     user: { login: viewer.login, name: viewer.name, avatarUrl: viewer.avatar_url },
     repo: { owner: repo.owner.login, name: parsed.name, branch: repo.default_branch },
@@ -279,8 +284,8 @@ export function isLocalMode(): boolean {
 }
 
 async function commitLocal(mutate: (draft: StoreData) => void): Promise<CommitResult> {
-  const { localRead, localSave } = await import('./local-admin')
-  const before = await localRead()
+  const { localSnapshot, localSave } = await import('./local-admin')
+  const { store: before, revision } = await localSnapshot()
   const next = structuredClone(before)
   mutate(next)
 
@@ -312,7 +317,7 @@ async function commitLocal(mutate: (draft: StoreData) => void): Promise<CommitRe
   const changed = serialize(next) !== serialize(before) || files.length > 0 || removed.length > 0
   if (!changed) return { store: next, commitSha: '', commitUrl: '', changed: false }
 
-  await localSave(next, files, removed)
+  await localSave(revision, next, files, removed)
   forgetPending(usedPending)
   return { store: next, commitSha: '', commitUrl: '', changed: true }
 }

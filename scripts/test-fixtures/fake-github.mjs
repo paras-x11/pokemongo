@@ -149,7 +149,7 @@ export function createFakeGitHub(options = {}) {
         has_pages: o.pagesEnabled,
         owner: { login: OWNER, type: 'User' },
       }
-      if (token) body.permissions = { admin: token.user === OWNER && token.push, push: token.push, pull: true }
+      if (token) body.permissions = { admin: token.user === OWNER, push: token.user === OWNER || token.push, pull: true }
       return json(200, body, token && o.tokenExpires ? { 'github-authentication-token-expiration': o.tokenExpires } : {})
     }
     if (!path.startsWith(`${base}/`)) return json(404, { message: 'Not Found' })
@@ -198,6 +198,9 @@ export function createFakeGitHub(options = {}) {
 
     if (rest === '/git/blobs' && method === 'POST') {
       const bytes = body.encoding === 'base64' ? Uint8Array.from(Buffer.from(body.content, 'base64')) : enc.encode(body.content)
+      for (const [sha, existing] of blobs) {
+        if (Buffer.from(existing).equals(Buffer.from(bytes))) return json(201, { sha })
+      }
       return json(201, { sha: newBlob(bytes) })
     }
     if (rest === '/git/trees' && method === 'POST') {

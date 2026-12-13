@@ -169,7 +169,8 @@ describe('the project on this PC', () => {
 
   it.each([
     ['', 'warn', /VITE_ADMIN_PATH is not set/],
-    ['bad name', 'fail', /not valid/],
+    ['bad name', 'fail', /invalid or reserved/],
+    ['products', 'fail', /invalid or reserved/],
   ])('admin address %j', async (value, level, title) => {
     const d = await doctor({ env: { VITE_ADMIN_PATH: value } })
     expect(d.find(title)?.level).toBe(level)
@@ -311,13 +312,12 @@ describe('your admin token (--token)', () => {
     for (const re of [
       /token is valid and belongs to owner/,
       /belongs to the owner of the repository/,
-      /can write to the repository/,
       /expires in \d+ day/,
-      /write to this repository only/,
       /Nobody else has write access/,
     ]) {
       expect(d.find(re)?.level, String(re)).toBe('pass')
     }
+    expect(d.find(/Verify Contents: Read and write by signing in/)?.level).toBe('info')
   })
 
   it('never prints the token and only sends it to api.github.com', async () => {
@@ -329,15 +329,15 @@ describe('your admin token (--token)', () => {
     expect(d.fake.calls.every((c: { method: string }) => c.method === 'GET')).toBe(true)
   })
 
-  it('a token that is not the owner\'s, or only reads, is refused', async () => {
+  it('flags non-owner and invalid tokens and defers token write checks to sign-in', async () => {
     expect((await withToken('fake_friend_collaborator_token')).find(/belongs to friend, but the repository/)?.level).toBe('fail')
-    expect((await withToken('fake_owner_read_only_token')).find(/can only READ/)?.level).toBe('fail')
+    expect((await withToken('fake_owner_read_only_token')).find(/Verify Contents: Read and write by signing in/)?.level).toBe('info')
     expect((await withToken('fake_made_up_token')).find(/does not accept this token/)?.level).toBe('fail')
   })
 
   it('warns about a token that reaches other repositories', async () => {
     const d = await withToken(GOOD_TOKEN, { extraRepos: ['owner/old-project', 'owner/diary'] })
-    const w = d.find(/also write to 2 other repositories/)
+    const w = d.find(/lists 2 other repositories with account write access/)
     expect(w?.level).toBe('warn')
     expect(w?.title).toContain('owner/old-project')
   })
