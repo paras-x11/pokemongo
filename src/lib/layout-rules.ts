@@ -1,5 +1,5 @@
 /** Rules for the header (menu, announcement) and the footer of the store file. */
-import { validateTarget, type TargetIds } from './links'
+import { validateTarget, type TargetIds } from './links.ts'
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 

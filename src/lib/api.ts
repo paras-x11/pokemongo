@@ -1,3 +1,4 @@
+import { productCategoryIds } from './product-categories.ts'
 /**
  * Every read and write of the store data.
  *  - Public reads come from the deployed site (public/content/store.json).
@@ -28,6 +29,7 @@ import type {
   PaymentMethodInput,
   Product,
   ProductInput,
+  ProductAvailability,
   SiteSettings,
   SiteSettingsInput,
   StoreData,
@@ -48,12 +50,12 @@ export async function fetchPublicCategories(): Promise<Category[]> {
   return (await fetchPublicStore()).categories.filter((c) => c.is_active).sort(byOrderThenName)
 }
 
-/** Active products whose category is also active. */
+/** Active products with at least one active category. */
 export async function fetchPublicProducts(): Promise<Product[]> {
   const store = await fetchPublicStore()
   const activeCategories = new Set(store.categories.filter((c) => c.is_active).map((c) => c.id))
   return store.products
-    .filter((p) => p.is_active && activeCategories.has(p.category_id))
+    .filter((p) => p.is_active && productCategoryIds(p).some((id) => activeCategories.has(id)))
     .sort((a, b) => a.sort_order - b.sort_order || b.created_at.localeCompare(a.created_at))
 }
 
@@ -83,7 +85,7 @@ export async function fetchPublicLayout(): Promise<Layout> {
 /** Names of things the menu and links can point at (only visible ones). */
 export async function fetchPublicLinkContext(): Promise<LinkContext> {
   const s = await fetchPublicStore()
-  return { categories: s.categories, products: s.products, pages: s.pages ?? [] }
+  return { categories: s.categories, products: s.products.filter((p) => productCategoryIds(p).some((id) => s.categories.some((c) => c.id === id && c.is_active))), pages: s.pages ?? [] }
 }
 
 export async function fetchPublicPayments(): Promise<PaymentMethod[]> {
@@ -182,7 +184,7 @@ export async function updateCategory(id: string, input: Partial<CategoryInput>):
 export async function deleteCategory(id: string): Promise<void> {
   await commitChange('Delete category', (d) => {
     const c = must(d.categories.find((x) => x.id === id), 'category')
-    if (d.products.some((p) => p.category_id === id)) throw new Error(PRODUCTS_IN_CATEGORY_MESSAGE)
+    if (d.products.some((p) => productCategoryIds(p).includes(id))) throw new Error(PRODUCTS_IN_CATEGORY_MESSAGE)
     d.categories = d.categories.filter((x) => x.id !== c.id)
     removeReferences(d, 'category', id)
   })
@@ -205,7 +207,57 @@ export async function updateProduct(id: string, input: Partial<ProductInput>): P
     const p = must(d.products.find((x) => x.id === id), 'product')
     if (input.slug && slugTaken(d.products, input.slug, id)) throw new Error(SLUG_USED_MESSAGE)
     Object.assign(p, input, { updated_at: nowIso() })
+    if (p.additional_category_ids) p.additional_category_ids = p.additional_category_ids.filter((id) => id !== p.category_id)
     if (p.price_type === 'inquiry') p.price = null
+  })
+  return must(rawToDisplay(store).products.find((p) => p.id === id), 'product')
+}
+
+export interface BulkProductChanges {
+  is_active?: boolean
+  is_featured?: boolean
+  is_new?: boolean
+  availability?: ProductAvailability
+  category_id?: string
+  price_type?: Product['price_type']
+  price?: number | null
+}
+
+export async function bulkUpdateProducts(ids: string[], changes: BulkProductChanges): Promise<void> {
+  const unique = [...new Set(ids)]
+  if (!unique.length || !Object.keys(changes).length) return
+  await commitChange('Update ' + unique.length + ' products', (d) => {
+    for (const id of unique) {
+      const p = must(d.products.find((item) => item.id === id), 'product')
+      const { availability, ...rest } = changes
+      Object.assign(p, rest, { updated_at: nowIso() })
+      if (availability) {
+        if (p.raid) {
+          if (availability === 'reserved') throw new Error('Raid invitations cannot be marked Reserved. Choose another status or select only regular products.')
+          p.raid.availability = availability
+        } else p.availability = availability
+      }
+      if (p.additional_category_ids) p.additional_category_ids = p.additional_category_ids.filter((categoryId) => categoryId !== p.category_id)
+      if (p.price_type === 'inquiry') p.price = null
+    }
+  })
+}
+
+export async function duplicateProduct(sourceId: string): Promise<Product> {
+  const id = newId()
+  const { store } = await commitChange('Duplicate product', (d) => {
+    const source = must(d.products.find((p) => p.id === sourceId), 'product')
+    let suffix = '-copy'
+    let number = 2
+    const slugFor = () => source.slug.slice(0, 80 - suffix.length).replace(/-+$/, '') + suffix
+    while (slugTaken(d.products, slugFor())) suffix = '-copy-' + number++
+    const date = nowIso()
+    d.products.push({
+      ...structuredClone(source),
+      id, name: source.name.slice(0, 113) + ' (copy)', slug: slugFor(),
+      is_active: false, is_featured: false, is_new: false,
+      created_at: date, updated_at: date,
+    })
   })
   return must(rawToDisplay(store).products.find((p) => p.id === id), 'product')
 }

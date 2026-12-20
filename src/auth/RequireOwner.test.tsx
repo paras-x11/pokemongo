@@ -55,11 +55,11 @@ describe('admin sidebar', () => {
   it('shows every page, and no team page (there is only one owner)', () => {
     renderWithProviders(<AdminSidebar />, { auth: makeAuth() })
     const nav = screen.getByRole('navigation', { name: 'Admin' })
-    for (const name of ['Dashboard', 'Products', 'Categories', 'Pages', 'Menu and header', 'Footer', 'Product page', 'Contact links', 'Payment methods', 'Texts', 'Site settings']) {
+    for (const name of ['Dashboard', 'Products', 'Categories', 'Pages', 'Menu and header', 'Footer', 'Product page', 'Contact links', 'Payment methods', 'Texts', 'Site settings', 'Backup and restore']) {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
     }
     expect(within(nav).queryByRole('link', { name: /team/i })).not.toBeInTheDocument()
-    expect(ADMIN_NAV).toHaveLength(11)
+    expect(ADMIN_NAV).toHaveLength(12)
   })
 
   it('shows who is signed in and the owner badge, with a link to the deploys', () => {

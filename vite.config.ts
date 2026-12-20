@@ -3,8 +3,8 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { localAdminPlugin } from './vite-plugins/local-admin'
-import { storePlugin } from './vite-plugins/store-plugin'
+import { localAdminPlugin } from './vite-plugins/local-admin.ts'
+import { storePlugin } from './vite-plugins/store-plugin.ts'
 
 // GitHub Pages serves a project site from /<repo-name>/.
 // The deploy workflow sets BASE_PATH automatically from the repository name.

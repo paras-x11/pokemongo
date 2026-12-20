@@ -8,10 +8,10 @@
  * All the rules live here as plain functions so they can be tested without a server.
  */
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
-import { MEDIA_DIR, STORE_FILE, collectImageRefs, validateStore } from '../src/lib/content-rules'
-import type { StoreData } from '../src/lib/types'
+import { MEDIA_DIR, STORE_FILE, collectImageRefs, isMediaRef, validateStore } from '../src/lib/content-rules.ts'
+import type { StoreData } from '../src/lib/types.ts'
 
 export const MIN_PASSWORD_LENGTH = 12
 const SCRYPT = { N: 16384, r: 8, p: 1 }
@@ -134,6 +134,7 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
     const store = b.store as StoreData
 
     const writes: { path: string; bytes: Buffer }[] = []
+    const newPaths = new Set<string>()
     for (const f of Array.isArray(b.files) ? b.files : []) {
       if (typeof f.name !== 'string' || !MEDIA_NAME.test(f.name)) return fail(422, 'A photo has an invalid file name.')
       if (typeof f.base64 !== 'string') return fail(422, 'A photo has no data.')
@@ -141,10 +142,17 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
       if (bytes.length === 0 || bytes.length > MAX_FILE_BYTES) return fail(422, 'A photo is empty or larger than 6 MB.')
       const path = resolve(mediaDir, f.name)
       if (!path.startsWith(mediaDir + sep)) return fail(422, 'A photo has an invalid file name.')
+      if (newPaths.has(path) || existsSync(path)) return fail(422, 'A new photo must use a unique file name.')
+      newPaths.add(path)
       writes.push({ path, bytes })
     }
 
     const stillUsed = new Set(collectImageRefs(store))
+    for (const ref of stillUsed) {
+      if (!isMediaRef(ref)) continue
+      const path = resolve(mediaDir, ref.slice('media/'.length))
+      if (!newPaths.has(path) && (!existsSync(path) || !statSync(path).isFile())) return fail(422, 'Referenced photo is missing: ' + ref)
+    }
     const removals: string[] = []
     for (const name of Array.isArray(b.remove) ? b.remove : []) {
       if (typeof name !== 'string' || !MEDIA_NAME.test(name)) return fail(422, 'A photo to delete has an invalid file name.')
@@ -155,11 +163,24 @@ export function createLocalAdmin({ root, hash, now = Date.now }: LocalAdminOptio
     }
 
     mkdirSync(mediaDir, { recursive: true })
-    for (const w of writes) writeFileSync(w.path, w.bytes)
-    const tmp = `${storeFile}.tmp`
-    writeFileSync(tmp, `${JSON.stringify(store, null, 2)}\n`, 'utf8')
-    renameSync(tmp, storeFile)
-    for (const p of removals) rmSync(p, { force: true })
+    const created: string[] = []
+    const tmp = storeFile + '.tmp-' + randomBytes(8).toString('hex')
+    try {
+      for (const w of writes) {
+        writeFileSync(w.path, w.bytes, { flag: 'wx' })
+        created.push(w.path)
+      }
+      writeFileSync(tmp, JSON.stringify(store, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' })
+      renameSync(tmp, storeFile)
+    } catch {
+      for (const p of [...created, tmp]) {
+        try { rmSync(p, { force: true }) } catch { /* A leftover file is safer than replacing catalogue data. */ }
+      }
+      return fail(500, 'Could not save catalogue files. Check disk space and file permissions, then try again.')
+    }
+    for (const p of removals) {
+      try { rmSync(p, { force: true }) } catch { console.warn('Saved catalogue, but could not remove an unused photo: ' + p) }
+    }
     return reply(200, { ok: true })
   }
 

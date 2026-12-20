@@ -2,8 +2,8 @@
  * Links that point at things inside the store (menu items, footer links, buttons in blocks).
  * They are stored by id, so renaming a page, category or product never breaks them.
  */
-import { SLUG_PATTERN } from './slug'
-import type { Category, FooterConfig, HeaderConfig, LinkTarget, MenuItem, Page, Product, ShopConfig } from './types'
+import { SLUG_PATTERN } from './slug.ts'
+import type { Category, FooterConfig, HeaderConfig, LinkTarget, MenuItem, Page, Product, ShopConfig } from './types.ts'
 
 export interface LinkContext {
   categories: Pick<Category, 'id' | 'slug' | 'name' | 'is_active'>[]

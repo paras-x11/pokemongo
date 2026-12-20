@@ -20,3 +20,6 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+# Downloaded catalogue backups contain owner data and photos.
+store-backup-*.json

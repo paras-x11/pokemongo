@@ -3,50 +3,50 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.99 0.004 300);
-  --foreground: oklch(0.2 0.02 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 285);
-  --primary: oklch(0.55 0.23 292);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.012 300);
-  --secondary-foreground: oklch(0.28 0.03 285);
-  --muted: oklch(0.96 0.008 300);
-  --muted-foreground: oklch(0.52 0.02 285);
-  --accent: oklch(0.95 0.03 300);
-  --accent-foreground: oklch(0.3 0.08 292);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.6 0.15 155);
-  --border: oklch(0.91 0.01 300);
-  --input: oklch(0.9 0.012 300);
-  --ring: oklch(0.55 0.23 292);
+  --radius: 0.75rem;
+  --background: #f5f8fa;
+  --foreground: #172638;
+  --card: #ffffff;
+  --card-foreground: #172638;
+  --popover: #ffffff;
+  --popover-foreground: #172638;
+  --primary: #08796d;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f0ef;
+  --secondary-foreground: #173c42;
+  --muted: #e9eff3;
+  --muted-foreground: #516274;
+  --accent: #e0f3ef;
+  --accent-foreground: #164b45;
+  --destructive: #b42337;
+  --destructive-foreground: #ffffff;
+  --success: #176e4b;
+  --border: #d8e2e8;
+  --input: #c5d4dd;
+  --ring: #08796d;
 }
 
 .dark {
-  --background: oklch(0.16 0.015 285);
-  --foreground: oklch(0.96 0.005 300);
-  --card: oklch(0.2 0.018 285);
-  --card-foreground: oklch(0.96 0.005 300);
-  --popover: oklch(0.2 0.018 285);
-  --popover-foreground: oklch(0.96 0.005 300);
-  --primary: oklch(0.68 0.2 292);
-  --primary-foreground: oklch(0.15 0.02 285);
-  --secondary: oklch(0.26 0.02 285);
-  --secondary-foreground: oklch(0.94 0.005 300);
-  --muted: oklch(0.25 0.018 285);
-  --muted-foreground: oklch(0.7 0.02 285);
-  --accent: oklch(0.28 0.04 292);
-  --accent-foreground: oklch(0.94 0.01 300);
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.7 0.15 155);
-  --border: oklch(0.3 0.02 285);
-  --input: oklch(0.32 0.02 285);
-  --ring: oklch(0.68 0.2 292);
+  --background: #0b1321;
+  --foreground: #edf5fa;
+  --card: #132033;
+  --card-foreground: #edf5fa;
+  --popover: #17263b;
+  --popover-foreground: #edf5fa;
+  --primary: #69e5cc;
+  --primary-foreground: #082722;
+  --secondary: #1c3444;
+  --secondary-foreground: #d1f0ec;
+  --muted: #19283b;
+  --muted-foreground: #a3b7cb;
+  --accent: #203f49;
+  --accent-foreground: #d4fff4;
+  --destructive: #e56772;
+  --destructive-foreground: #241016;
+  --success: #72dbab;
+  --border: #2c4056;
+  --input: #344e63;
+  --ring: #69e5cc;
 }
 
 @theme inline {
@@ -146,7 +146,7 @@
 }
 
 @utility text-gradient {
-  background-image: linear-gradient(90deg, #8b5cf6, #ec4899 60%, #f59e0b);
+  background-image: linear-gradient(90deg, #23b5a0, #69e5cc 60%, #f2c46e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -170,4 +170,69 @@
     animation-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Storefront artwork and collection accents. Personal photos remain editable in the admin. */
+.storefront {
+  background-image: radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 37rem);
+}
+.store-hero {
+  background: radial-gradient(ellipse at 12% 15%, #214c58, transparent 65%), #102236;
+  color: #f2f9ff;
+  box-shadow: 0 18px 52px #09172120;
+}
+.store-hero-art {
+  background: radial-gradient(ellipse at 45% 35%, #429b8b40, transparent 70%), #172b40;
+}
+.store-hero-art img {
+  object-position: center;
+}
+.collection-art {
+  --collection-tint: #43b4ae;
+  background-color: #13263a;
+  background-image: radial-gradient(ellipse at 75% 25%, color-mix(in srgb, var(--collection-tint) 38%, transparent), transparent 70%), linear-gradient(140deg, #13263a, #1a3449);
+}
+.collection-art[data-collection="shiny-legendaries"],
+.collection-art[data-collection="shiny-pokemon"],
+.collection-art[data-collection="special-offers"] { --collection-tint: #efc56d; }
+.collection-art[data-collection="legendary-pokemon"],
+.collection-art[data-collection="ultra-beasts"] { --collection-tint: #b28bf2; }
+.collection-art[data-collection="special-background"],
+.collection-art[data-collection="event-background"] { --collection-tint: #56c3ff; }
+.collection-art[data-collection="raid-invites"] { --collection-tint: #f29767; }
+.collection-art[data-collection="costume-pokemon"] { --collection-tint: #e793af; }
+.collection-art[data-collection="rare-regional-pokemon"] { --collection-tint: #75d6a3; }
+.collection-icon {
+  color: var(--collection-tint);
+  background: color-mix(in srgb, var(--collection-tint) 14%, #13263a);
+  border: 1px solid color-mix(in srgb, var(--collection-tint) 45%, transparent);
+}
+.product-media {
+  background-image: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary) 9%, var(--muted)), var(--muted) 72%);
+}
+.product-card[data-shiny="true"] {
+  border-color: color-mix(in srgb, #d4a644 64%, var(--border));
+}
+.product-card[data-shiny="true"] .product-media {
+  background-image: radial-gradient(ellipse at 50% 45%, #d4a64428, transparent 70%);
+}
+.shiny-label {
+  background: #f8e7b0;
+  color: #674407;
+}
+.dark .shiny-label {
+  background: #47371b;
+  color: #f8d98b;
+}
+.background-label {
+  background: #d9edf9;
+  color: #20597b;
+}
+.dark .background-label {
+  background: #213d59;
+  color: #9ad7fc;
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card:hover,
+  .collection-card:hover { transform: none; }
 }

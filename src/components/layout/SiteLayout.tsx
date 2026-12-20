@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { Home, Menu, MessageCircle, Search, ShoppingBag, Store, X } from 'lucide-react'
+import { ChevronDown, Compass, Home, Menu, MessageCircle, Search, Store, X } from 'lucide-react'
 import { useContactLinks, useLabels, usePublicLayout, usePublicPages, useResolveLink, useSiteSettings } from '@/hooks/queries'
 import { useFavicon } from '@/hooks/useDocumentTitle'
 import { PLATFORM_INFO, buildContactUrl, orderContactLinks } from '@/lib/contact'
@@ -38,8 +38,8 @@ function Brand({ showLogo = true, showName = true }: { showLogo?: boolean; showN
         (settings?.logo_url ? (
           <img src={settings.logo_url} alt="" className="size-9 rounded-xl object-cover" width={36} height={36} />
         ) : (
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-pink-500 text-white shadow-md shadow-pink-500/20">
-            <ShoppingBag className="size-5" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary/15 text-primary">
+            <Compass className="size-5" />
           </span>
         ))}
       {(showName || !showLogo) && <span className="truncate text-lg font-extrabold tracking-tight">{name}</span>}
@@ -86,12 +86,13 @@ function Header({ header }: { header: HeaderConfig }) {
   // The bar at the bottom of a phone can ask the header to open the search box.
   useEffect(() => {
     const onOpen = () => {
+      if (!header.show_search) return
       setSearchOpen(true)
       setOpen(false)
     }
     window.addEventListener('open-search', onOpen)
     return () => window.removeEventListener('open-search', onOpen)
-  }, [])
+  }, [header.show_search])
 
   function submitSearch() {
     setOpen(false)
@@ -100,17 +101,17 @@ function Header({ header }: { header: HeaderConfig }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Brand showLogo={header.show_logo} showName={header.show_name} />
         <DesktopMenu entries={entries} />
-        <div className="ml-auto flex items-center gap-1">
-          {header.show_search && <SearchForm value={q} onChange={setQ} onSubmit={submitSearch} className="hidden w-72 md:flex" />}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {header.show_search && <SearchForm value={q} onChange={setQ} onSubmit={submitSearch} className="hidden w-80 xl:flex" />}
           {header.show_search && (
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="xl:hidden"
               aria-label={searchOpen ? 'Close search' : 'Search'}
               aria-expanded={searchOpen}
               onClick={() => {
@@ -125,7 +126,7 @@ function Header({ header }: { header: HeaderConfig }) {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="xl:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => {
@@ -138,14 +139,14 @@ function Header({ header }: { header: HeaderConfig }) {
         </div>
       </div>
 
-      {searchOpen && (
-        <div className="border-t bg-background px-4 py-3 md:hidden animate-fade-in">
+      {searchOpen && header.show_search && (
+        <div className="border-t bg-background px-4 py-3 xl:hidden animate-fade-in">
           <SearchForm value={q} onChange={setQ} onSubmit={submitSearch} autoFocus />
         </div>
       )}
 
       {open && (
-        <div className="max-h-[75dvh] overflow-y-auto border-t bg-background px-4 pb-4 pt-3 md:hidden animate-fade-in">
+        <div className="max-h-[75dvh] overflow-y-auto border-t bg-background px-4 pb-4 pt-3 xl:hidden animate-fade-in">
           <MobileMenu entries={entries} onNavigate={() => setOpen(false)} />
         </div>
       )}
@@ -154,13 +155,13 @@ function Header({ header }: { header: HeaderConfig }) {
 }
 
 /** Home, Shop, Search and Contact at the bottom of a phone screen (the owner can turn it on). */
-function BottomBar() {
+function BottomBar({ showSearch }: { showSearch: boolean }) {
   const t = useLabels()
   const { data: links } = useContactLinks()
   const primary = orderContactLinks(links ?? [])[0]
   const contactUrl = primary ? buildContactUrl(primary) : null
   const item = ({ isActive }: { isActive: boolean }) =>
-    cn('flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium', isActive ? 'text-primary' : 'text-muted-foreground')
+    cn('flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-center text-xs font-medium', isActive ? 'text-primary' : 'text-muted-foreground')
   return (
     <nav
       aria-label="Quick links"
@@ -172,9 +173,9 @@ function BottomBar() {
       <NavLink to="/products" className={item}>
         <Store className="size-5" aria-hidden="true" /> {t('nav.products')}
       </NavLink>
-      <button type="button" className={cn(item({ isActive: false }), 'cursor-pointer')} onClick={() => window.dispatchEvent(new Event('open-search'))}>
+      {showSearch && <button type="button" className={cn(item({ isActive: false }), 'cursor-pointer')} onClick={() => window.dispatchEvent(new Event('open-search'))}>
         <Search className="size-5" aria-hidden="true" /> {t('search.button')}
-      </button>
+      </button>}
       {primary && contactUrl && (
         <a href={contactUrl} target="_blank" rel="noopener noreferrer" className={item({ isActive: false })}>
           <MessageCircle className="size-5" aria-hidden="true" /> Contact
@@ -207,9 +208,9 @@ function Footer({ footer }: { footer: FooterConfig }) {
     .filter((c) => c.links.length > 0)
 
   return (
-    <footer className="mt-20 border-t bg-muted/30">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
-        <div className="space-y-3">
+    <footer className="mt-10 border-t bg-card sm:mt-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 items-start gap-x-5 gap-y-4 px-4 py-6 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] md:gap-8 md:py-10">
+        <div className="col-span-2 min-w-0 space-y-3 md:col-span-1">
           <Brand />
           {text && <p className="max-w-md text-sm text-muted-foreground">{text}</p>}
           {footer.show_contacts && contactGroups.filter((group) => group.links.length > 0).map(({ key, title, links }) => (
@@ -234,17 +235,18 @@ function Footer({ footer }: { footer: FooterConfig }) {
           ))}
         </div>
         {columns.length > 0 && (
-          <div className="grid flex-1 grid-cols-1 gap-2 md:max-w-2xl md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] md:gap-8">
+          <div className="contents md:grid md:min-w-0 md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] md:gap-6">
             {columns.map((c) => (
-              <details key={c.id} className="group border-b py-2 md:border-0 md:py-0" open>
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold md:min-h-0 md:cursor-default [&::-webkit-details-marker]:hidden">
-                  {c.title}
+              <details key={c.id} className="group min-w-0 border-b py-1 md:border-0 md:py-0" open>
+                <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-1 text-sm font-bold md:min-h-0 md:text-base [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{c.title}</span>
+                  <ChevronDown className="size-3.5 shrink-0 transition-transform group-open:rotate-180 md:hidden" aria-hidden="true" />
                 </summary>
-                <ul className="space-y-1 pb-2 pt-1">
+                <ul className="space-y-0.5 pb-1 pt-1 md:space-y-1">
                   {c.links.map((l) => (
                     <li key={l.id}>
-                      <SmartLink link={l.link!} newTab={l.new_tab} className="inline-flex min-h-9 items-center text-sm text-muted-foreground hover:text-foreground">
-                        {l.label}
+                      <SmartLink link={l.link!} newTab={l.new_tab} className="inline-flex min-h-8 max-w-full items-center text-sm text-muted-foreground [overflow-wrap:anywhere] hover:text-foreground md:min-h-9">
+                        {l.label.trim() || l.link?.name}
                       </SmartLink>
                     </li>
                   ))}
@@ -253,13 +255,13 @@ function Footer({ footer }: { footer: FooterConfig }) {
             ))}
           </div>
         )}
+        {footer.show_payments && (
+          <div className={cn('min-w-0 pt-2 empty:hidden md:col-span-2 md:pt-0', columns.length % 2 === 0 && 'col-span-2')}>
+            <PaymentMethods variant="icons" />
+          </div>
+        )}
       </div>
-      {footer.show_payments && (
-        <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
-          <PaymentMethods variant="icons" />
-        </div>
-      )}
-      <div className="border-t py-4 text-center text-xs text-muted-foreground">{fillCopyright(footer.copyright, name)}</div>
+      <div className="border-t px-4 py-3 text-center text-xs text-muted-foreground sm:py-4">{fillCopyright(footer.copyright, name)}</div>
     </footer>
   )
 }
@@ -274,8 +276,8 @@ export function SiteLayout() {
 
   return (
     <div
-      className={cn('flex min-h-dvh flex-col', bottomBar && 'pb-14 md:pb-0')}
-      style={{ '--bottom-bar-h': bottomBar ? '3.5rem' : '0px' } as React.CSSProperties}
+      className={cn('storefront flex min-h-dvh flex-col', bottomBar && 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0')}
+      style={{ '--bottom-bar-h': bottomBar ? 'calc(3.5rem + env(safe-area-inset-bottom, 0px))' : '0px' } as React.CSSProperties}
     >
       <a
         href="#main"
@@ -297,7 +299,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       {footer && <Footer footer={footer} />}
-      {bottomBar && <BottomBar />}
+      {bottomBar && <BottomBar showSearch={header?.show_search !== false} />}
     </div>
   )
 }

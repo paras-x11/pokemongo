@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MultiImageUpload } from '@/components/ImageUpload'
 import { makeCategory, makeProduct, renderWithProviders, settingsFixture } from '@/test/utils'
@@ -109,6 +109,72 @@ describe('ProductForm', () => {
     // Switching back to a fixed price starts with an empty price.
     await user.click(screen.getByRole('radio', { name: /fixed price/i }))
     expect(screen.getByLabelText('Price (INR)')).toHaveValue('')
+  })
+
+  it('saves and removes additional category memberships', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    renderWithProviders(<ProductForm initial={makeProduct({ price: 100, additional_category_ids: ['cat-2'] })}
+      categories={[...categories, makeCategory({ id: 'cat-2', name: 'Special Background' }), makeCategory({ id: 'cat-3', name: 'Legendary' })]}
+      currency="INR" onSubmit={onSubmit} onCancel={() => {}} />)
+    expect(screen.getByRole('checkbox', { name: 'Special Background' })).toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: 'Special Background' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Legendary' }))
+    await user.click(screen.getByRole('button', { name: 'Save product' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ category_id: 'cat-1', additional_category_ids: ['cat-3'] })))
+  })
+
+  it('creates a raid bundle with the raid category, count and optional price', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    renderWithProviders(<ProductForm newRaid categories={[...categories, makeCategory({ id: 'raid', slug: 'raid-invites', name: 'Raid Invites' })]}
+      currency="INR" onSubmit={onSubmit} onCancel={() => {}} />)
+    await user.type(screen.getByLabelText('Name'), 'Raid bundle')
+    await user.type(screen.getByLabelText('Raid boss'), 'Rayquaza')
+    await user.selectOptions(screen.getByLabelText('Raid type'), 'mega')
+    await user.click(screen.getByRole('button', { name: '10' }))
+    await user.click(screen.getByRole('button', { name: 'Save product' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      category_id: 'raid', price: null, raid: expect.objectContaining({ quantity: 10, boss: 'Rayquaza', type: 'mega' }),
+    })))
+  })
+
+  it('clears raid details when switching an existing product back to a normal listing', async () => {
+    const user = userEvent.setup()
+    const onSubmit = renderForm(vi.fn(), makeProduct({ name: 'Raid', raid: { boss: '', type: 'any', quantity: 5, availability: 'available', starts_on: null, ends_on: null } }))
+    await user.click(screen.getByRole('switch', { name: 'Raid invite listing' }))
+    expect(screen.queryByLabelText('Raid boss')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save product' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ raid: null })))
+  })
+
+  it('saves availability, badge presets, a custom badge, New Arrival and inquiry text', async () => {
+    const user = userEvent.setup()
+    const onSubmit = renderForm(vi.fn(), makeProduct({ name: 'Rayquaza', price: 100 }))
+    await user.selectOptions(screen.getByLabelText('Availability'), 'reserved')
+    await user.type(screen.getByLabelText('Product badges'), 'Location card')
+    await user.click(screen.getByRole('button', { name: 'Shiny' }))
+    await user.click(screen.getByRole('switch', { name: 'New Arrival' }))
+    await user.type(screen.getByLabelText('Custom inquiry message'), 'Please tell me your preferred time.')
+    await user.click(screen.getByRole('button', { name: 'Save product' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      availability: 'reserved', badges: ['Location card', 'Shiny'], is_new: true, inquiry_message: 'Please tell me your preferred time.',
+    })))
+  })
+
+  it('previews unsaved product details without saving the listing', async () => {
+    const user = userEvent.setup()
+    const onSubmit = renderForm(vi.fn(), makeProduct({ name: 'Preview Pokemon', price: 100 }))
+    await user.clear(screen.getByLabelText('Name'))
+    await user.type(screen.getByLabelText('Name'), 'Updated preview')
+    await user.click(screen.getByRole('button', { name: 'Shiny' }))
+    await user.click(screen.getByRole('button', { name: 'Preview product' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Unsaved product preview' })
+    expect(within(dialog).getByText('Updated preview')).toBeInTheDocument()
+    expect(within(dialog).getByText('Shiny')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.getByLabelText('Name')).toHaveValue('Updated preview')
   })
 
   it('loads an existing product', () => {

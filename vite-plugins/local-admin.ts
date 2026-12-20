@@ -7,7 +7,7 @@ import type { IncomingMessage } from 'node:http'
 import { join } from 'node:path'
 import { parseEnv } from 'node:util'
 import type { Plugin } from 'vite'
-import { createLocalAdmin } from './local-admin-core'
+import { createLocalAdmin } from './local-admin-core.ts'
 
 const MAX_BODY = 40 * 1024 * 1024
 

@@ -103,13 +103,13 @@ export function LoginPage() {
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-muted/40 p-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 -top-24 size-96 rounded-full bg-violet-500/20 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 size-96 rounded-full bg-pink-500/20 blur-3xl" />
+        <div className="absolute -left-24 -top-24 size-96 rounded-full bg-primary/15 blur-3xl" />
+        <div className="absolute -bottom-24 -right-24 size-96 rounded-full bg-sky-500/15 blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-md space-y-6 rounded-3xl border bg-card p-7 shadow-xl animate-fade-in">
         <div className="space-y-2 text-center">
-          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-linear-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-pink-500/20">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
             <ShieldCheck className="size-7" />
           </div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{siteName}</p>

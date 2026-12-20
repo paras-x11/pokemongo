@@ -206,10 +206,16 @@ describe('commitChange: photos', () => {
     expect(fake.diff(fake.headSha()).removed).toEqual([])
   })
 
+  it('refuses missing referenced photos before committing', async () => {
+    const head = fake.headSha()
+    await expect(commitChange('Missing photo', (d) => { d.settings.logo_url = 'media/ghost.webp' })).rejects.toThrow(/Referenced photo is missing/)
+    expect(fake.headSha()).toBe(head)
+  })
+
   it('never deletes a photo file that is not there (GitHub would refuse the whole commit)', async () => {
-    await commitChange('Reference a photo that does not exist as a file', (d) => {
-      d.settings.logo_url = 'media/ghost.webp'
-    })
+    const store = fake.readStore()
+    store.settings.logo_url = 'media/ghost.webp'
+    setup({ storeText: JSON.stringify(store) })
     await commitChange('Remove the reference', (d) => {
       d.settings.logo_url = null
     })

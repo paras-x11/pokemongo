@@ -182,6 +182,19 @@ describe('reading and saving', () => {
     expect(readFileSync(join(root, 'public', 'content', 'store.json'), 'utf8')).toBe(storeText)
   })
 
+  it('rejects missing referenced images and does not overwrite existing files', () => {
+    const { call, login } = setup()
+    const session = login()
+    const store = JSON.parse(storeText)
+    store.categories[0].image_url = 'media/missing.webp'
+    expect(call('save', { headers: authed(session), body: { store, files: [], remove: [] } }).status).toBe(422)
+    expect(readFileSync(join(root, 'public/content/store.json'), 'utf8')).toBe(storeText)
+    expect(call('save', { headers: authed(session), body: { store, files: [{ name: 'missing.webp', base64: 'AAAA' }], remove: [] } }).status).toBe(200)
+    const { revision } = call('read', { method: 'GET', headers: authed(session) }).json as { revision: string }
+    expect(call('save', { headers: authed(session), body: { revision, store, files: [{ name: 'missing.webp', base64: 'AQID' }], remove: [] } }).status).toBe(422)
+    expect(readFileSync(join(root, 'public/media/missing.webp')).toString('base64')).toBe('AAAA')
+  })
+
   it('does not delete a photo that the store still uses', () => {
     const { call, login } = setup()
     const s = login()

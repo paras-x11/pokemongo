@@ -1,4 +1,4 @@
-import { RESERVED_PAGE_SLUGS } from './links'
+import { RESERVED_PAGE_SLUGS } from './links.ts'
 
 const SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const MAX_LENGTH = 40

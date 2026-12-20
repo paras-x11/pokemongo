@@ -3,6 +3,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { ImageUpload } from '@/components/ImageUpload'
+import { imageUploadsBusy, useImageUploadsBusy } from '@/lib/image-upload-jobs'
 import { Button } from '@/components/ui/button'
 import { Input, NativeSelect, Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
@@ -62,6 +63,7 @@ export function SettingsForm({
   onImageUploaded?: (url: string) => void
 }) {
   const currencies = useMemo(currencyOptions, [])
+  const preparingPhotos = useImageUploadsBusy()
   const {
     register,
     handleSubmit,
@@ -80,7 +82,7 @@ export function SettingsForm({
   return (
     <form
       onSubmit={handleSubmit((v) =>
-        onSubmit({
+        imageUploadsBusy() ? undefined : onSubmit({
           ...v,
           site_name: v.site_name.trim(),
           tagline: v.tagline.trim(),
@@ -126,8 +128,8 @@ export function SettingsForm({
       </Card>
 
       <Card className="space-y-4 p-5">
-        <h2 className="font-bold">Home page banner</h2>
-        <Field label="Banner image" htmlFor="s-banner" hint="Wide image, e.g. 1600 × 700. Leave empty for a colour gradient.">
+        <h2 className="font-bold">Banner fallback and link previews</h2>
+        <Field label="Banner image" htmlFor="s-banner" hint="Wide image, e.g. 1600 x 900. Edit the current homepage banner in Pages > Home.">
           <Controller
             control={control}
             name="banner_url"
@@ -145,7 +147,7 @@ export function SettingsForm({
             )}
           />
         </Field>
-        <Field label="Banner title" htmlFor="s-btitle" error={errors.banner_title?.message}>
+        <Field label="Banner title" htmlFor="s-btitle" hint="Fallback for a catalogue without a configured home page." error={errors.banner_title?.message}>
           <Input id="s-btitle" {...register('banner_title')} />
         </Field>
         <Field label="Banner subtitle" htmlFor="s-bsub" error={errors.banner_subtitle?.message}>
@@ -175,8 +177,8 @@ export function SettingsForm({
       </Card>
 
       <div className="sticky bottom-4 flex justify-end">
-        <Button type="submit" size="lg" disabled={submitting || !isDirty} className="shadow-xl">
-          {submitting && <Spinner className="size-4" />} Save settings
+        <Button type="submit" size="lg" disabled={submitting || preparingPhotos || !isDirty} className="shadow-xl">
+          {(submitting || preparingPhotos) && <Spinner className="size-4" />} {preparingPhotos ? 'Preparing photos...' : 'Save settings'}
         </Button>
       </div>
     </form>

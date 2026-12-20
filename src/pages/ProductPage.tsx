@@ -1,9 +1,12 @@
+import { productCategoryIds } from '@/lib/product-categories'
+import { raidQuantityLabel, RAID_TYPE_LABELS } from '@/lib/raid'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ChevronLeft, ChevronRight, ImageOff, MessageCircle, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PaymentMethods } from '@/components/PaymentMethods'
-import { ProductActionButton, ProductGrid } from '@/components/ProductCard'
+import { CatalogueImage } from '@/components/CatalogueImage'
+import { CatalogueBadges, ProductActionButton, ProductGrid } from '@/components/ProductCard'
 import { Badge, ErrorState, Skeleton } from '@/components/ui/misc'
 import { useCategories, useLabels, usePublicProducts, useShopConfig, useSiteSettings } from '@/hooks/queries'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -48,7 +51,7 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="group relative overflow-hidden rounded-3xl bg-muted shadow-sm">
+      <div className="product-media group relative overflow-hidden rounded-3xl border bg-muted shadow-sm">
         <div
           ref={track}
           onScroll={onScroll}
@@ -61,11 +64,11 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
           className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((src, i) => (
-            <img
+            <CatalogueImage
               key={src}
               src={src}
               alt={images.length > 1 ? `${name}, image ${i + 1} of ${images.length}` : name}
-              className="aspect-square w-full shrink-0 snap-center object-cover"
+              className="aspect-square w-full shrink-0 snap-center object-contain"
               width={1200}
               height={1200}
               loading={i === 0 ? 'eager' : 'lazy'}
@@ -117,7 +120,7 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
                 i === index ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100',
               )}
             >
-              <img src={src} alt="" loading="lazy" className="size-full object-cover" width={80} height={80} />
+              <CatalogueImage src={src} alt="" loading="lazy" className="size-full object-contain" width={80} height={80} />
             </button>
           ))}
         </div>
@@ -165,14 +168,18 @@ export function ProductPage() {
   const currency = settings?.currency_code ?? 'INR'
 
   const product = products.data?.find((p) => p.slug === slug)
-  const category = categories.data?.find((c) => c.id === product?.category_id)
+  const memberships = product ? productCategoryIds(product).flatMap((id) => {
+    const category = categories.data?.find((c) => c.id === id)
+    return category ? [category] : []
+  }) : []
+  const category = memberships[0]
 
   useDocumentTitle(product?.name, product?.description)
 
   const related = useMemo(
     () =>
       product
-        ? (products.data ?? []).filter((p) => p.category_id === product.category_id && p.id !== product.id).slice(0, 4)
+        ? (products.data ?? []).filter((p) => p.id !== product.id && productCategoryIds(p).some((id) => productCategoryIds(product).includes(id))).slice(0, 4)
         : [],
     [products.data, product],
   )
@@ -227,13 +234,16 @@ export function ProductPage() {
       <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-14">
         <Gallery images={product.images} name={product.name} />
 
-        <div className="flex flex-col gap-5">
-          {shop.show_category && category && (
-            <Link to={`/c/${category.slug}`} className="w-fit">
-              <Badge variant="secondary">{category.name}</Badge>
-            </Link>
+        <div className="min-w-0 flex flex-col gap-5">
+          {shop.show_category && memberships.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {memberships.map((c) => (
+                <Link key={c.id} to={`/c/${c.slug}`}><Badge variant="secondary">{c.name}</Badge></Link>
+              ))}
+            </div>
           )}
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">{product.name}</h1>
+          <CatalogueBadges product={product} />
 
           {isStatic ? (
             <p className="text-3xl font-extrabold text-primary">{formatPrice(product.price, currency)}</p>
@@ -243,6 +253,22 @@ export function ProductPage() {
             </p>
           )}
 
+          {product.raid && (
+            <div className="rounded-2xl border p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-bold">Raid invitation details</h2>
+              </div>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-muted-foreground">Invites</dt><dd className="font-semibold">{raidQuantityLabel(product.raid)}</dd></div>
+                <div><dt className="text-muted-foreground">Raid type</dt><dd className="font-semibold">{RAID_TYPE_LABELS[product.raid.type]}</dd></div>
+                <div><dt className="text-muted-foreground">Boss</dt><dd>{product.raid.boss || 'Any boss'}</dd></div>
+                {(product.raid.starts_on || product.raid.ends_on) && (
+                  <div><dt className="text-muted-foreground">Event dates (UTC)</dt><dd>{product.raid.starts_on || 'Open'} to {product.raid.ends_on || 'Open'}</dd></div>
+                )}
+              </dl>
+              <p className="text-xs text-muted-foreground">Participation depends on raid availability, pass requirements and in-game limits.</p>
+            </div>
+          )}
           {/* One button: a bar fixed to the bottom of the phone screen, a normal button from tablet width up. */}
           <div className={shop.sticky_bar ? 'max-md:fixed max-md:inset-x-0 max-md:bottom-(--bottom-bar-h) max-md:z-30 max-md:flex max-md:items-center max-md:gap-3 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pt-3 max-md:shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] max-md:backdrop-blur' : undefined}>
             {shop.sticky_bar && isStatic && (

@@ -42,6 +42,36 @@ function App() {
 
 const data = { categories, products, contacts }
 
+describe('combined catalogue filters', () => {
+  it('selects one category at a time with availability and badge filters and clears filters', async () => {
+    const user = userEvent.setup()
+    const sample = [
+      { ...products[0], additional_category_ids: ['cat-2'], badges: ['Shiny'], availability: 'available' as const },
+      { ...products[1], additional_category_ids: ['cat-2'], badges: ['Shiny'], availability: 'reserved' as const },
+      { ...products[2], badges: ['Legendary'] },
+    ]
+    renderWithProviders(<App />, { route: '/products', data: { ...data, products: sample } })
+    const group = screen.getByRole('group', { name: 'Filter by category' })
+    const accessories = within(group).getByRole('button', { name: 'Accessories' })
+    const decor = within(group).getByRole('button', { name: 'Home Decor' })
+    await user.click(accessories)
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    await user.click(decor)
+    expect(accessories).toHaveAttribute('aria-pressed', 'false')
+    expect(decor).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+    await user.selectOptions(screen.getByLabelText('Filter by availability'), 'available')
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    await user.selectOptions(screen.getByLabelText('Filter by badge'), 'Shiny')
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    await user.click(decor)
+    expect(decor).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+  })
+})
+
 describe('site layout', () => {
   it('renders the header, navigation and footer', () => {
     renderWithProviders(<App />, { data })
@@ -136,11 +166,14 @@ describe('products page', () => {
 
   it('category filter narrows the list and reads from the URL', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<App />, { route: '/products?category=accessories', data })
+    renderWithProviders(<App />, { route: '/products?category=accessories&category=home-decor', data })
     expect(screen.getAllByRole('article')).toHaveLength(2)
     const group = screen.getByRole('group', { name: 'Filter by category' })
     await user.click(within(group).getByRole('button', { name: 'Home Decor' }))
     expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(within(group).getByRole('button', { name: 'Accessories' })).toHaveAttribute('aria-pressed', 'false')
+    await user.click(within(group).getByRole('button', { name: 'Accessories' }))
+    expect(screen.getAllByRole('article')).toHaveLength(2)
     await user.click(within(group).getByRole('button', { name: 'All' }))
     expect(screen.getAllByRole('article')).toHaveLength(3)
   })

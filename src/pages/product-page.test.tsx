@@ -16,12 +16,12 @@ const watch = makeProduct({
 })
 const data = { categories: [category], products: [watch] }
 
-function show() {
+function show(product = watch) {
   return renderWithProviders(
     <Routes>
       <Route path="/p/:slug" element={<ProductPage />} />
     </Routes>,
-    { route: '/p/leather-watch', data },
+    { route: '/p/leather-watch', data: { ...data, products: [product] } },
   )
 }
 
@@ -45,6 +45,29 @@ describe('product page', () => {
     expect(buttons).toHaveLength(1)
     await user.click(buttons[0])
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows raid details and allows inquiries for an available invite listing', async () => {
+    const user = userEvent.setup()
+    show({ ...watch, raid: { boss: 'Rayquaza', type: 'mega', quantity: 5, availability: 'available', starts_on: null, ends_on: null } })
+    expect(screen.getByText('5 raid invites')).toBeInTheDocument()
+    expect(screen.getByText('Rayquaza')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Inquire about Leather Watch' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('disables inquiry after a raid event has ended', () => {
+    show({ ...watch, raid: { boss: 'Rayquaza', type: 'mega', quantity: 5, availability: 'available', starts_on: null, ends_on: '2000-01-01' } })
+    expect(screen.getByRole('button', { name: 'Unavailable' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Inquire about Leather Watch' })).not.toBeInTheDocument()
+  })
+
+  it('shows product badges and disables a reserved listing', () => {
+    show({ ...watch, badges: ['Shiny', 'Special Background'], is_new: true, availability: 'reserved' })
+    expect(screen.getByText('Shiny')).toBeInTheDocument()
+    expect(screen.getByText('Special Background')).toBeInTheDocument()
+    expect(screen.getByText('New Arrival')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reserved' })).toBeDisabled()
   })
 
   it('shows the price in the buy bar for phones', () => {

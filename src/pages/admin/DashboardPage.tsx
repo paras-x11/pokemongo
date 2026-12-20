@@ -84,10 +84,10 @@ export function DashboardPage() {
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Products" value={stats.products} icon={Package} to={adminPath('products')} tone="bg-violet-500/15 text-violet-600 dark:text-violet-400" />
+          <StatCard label="Products" value={stats.products} icon={Package} to={adminPath('products')} tone="bg-primary/15 text-primary" />
           <StatCard label="Categories" value={stats.categories} icon={FolderTree} to={adminPath('categories')} tone="bg-sky-500/15 text-sky-600 dark:text-sky-400" />
           <StatCard label="Hidden products" value={stats.hidden} icon={EyeOff} to={`${adminPath('products')}?status=hidden`} tone="bg-amber-500/15 text-amber-600 dark:text-amber-400" />
-          <StatCard label="Featured products" value={stats.featured} icon={Sparkles} to={`${adminPath('products')}?status=featured`} tone="bg-pink-500/15 text-pink-600 dark:text-pink-400" />
+          <StatCard label="Featured products" value={stats.featured} icon={Sparkles} to={`${adminPath('products')}?status=featured`} tone="bg-amber-500/15 text-amber-700 dark:text-amber-300" />
         </div>
       )}
 
@@ -95,7 +95,7 @@ export function DashboardPage() {
         <h2 className="font-bold">Quick tips</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Products marked "Hidden" don't appear on the public site.</li>
-          <li>Hiding a category also hides all of its products.</li>
+          <li>A product stays visible if at least one assigned category is visible.</li>
           <li>Images are compressed automatically before upload to save storage.</li>
         </ul>
       </Card>

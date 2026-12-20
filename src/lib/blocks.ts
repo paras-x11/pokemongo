@@ -7,10 +7,10 @@
  * Photos are always stored in a property called `image`, so the code that uploads and cleans up
  * photos finds them in every block.
  */
-import { pageSlugProblem, validateTarget, type TargetIds } from './links'
-import { youtubeId } from './youtube'
-import type { Block, BlockType, Page, StoreData } from './types'
-import { BLOCK_TYPES } from './types'
+import { pageSlugProblem, validateTarget, type TargetIds } from './links.ts'
+import { youtubeId } from './youtube.ts'
+import type { Block, BlockType, Page, StoreData } from './types.ts'
+import { BLOCK_TYPES } from './types.ts'
 
 export interface FieldBase {
   key: string

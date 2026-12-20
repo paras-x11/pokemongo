@@ -181,7 +181,7 @@ export function ContactDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {product?.price_type === 'static' ? t('contact.title_buy') : t('contact.title_inquire')}
+            {product?.price_type === 'static' && !product.raid ? t('contact.title_buy') : t('contact.title_inquire')}
           </DialogTitle>
           <DialogDescription>{t('contact.subtitle')}</DialogDescription>
         </DialogHeader>

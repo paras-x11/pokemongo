@@ -19,6 +19,14 @@ describe('filterProducts', () => {
     expect(filterProducts(products, { q: 'watch plants' })).toEqual([])
   })
 
+  it('finds one listing by either category and searches additional category names', () => {
+    const p = makeProduct({ category_id: 'shiny', additional_category_ids: ['background'] })
+    const categories = [{ id: 'shiny', name: 'Shiny' }, { id: 'background', name: 'Special Background' }]
+    expect(filterProducts([p], { categoryId: 'shiny' })).toEqual([p])
+    expect(filterProducts([p], { categoryId: 'background' })).toEqual([p])
+    expect(filterProducts([p], { q: 'shiny background', categories })).toEqual([p])
+  })
+
   it('filters by category', () => {
     expect(filterProducts(products, { categoryId: 'b' }).map((p) => p.id)).toEqual(['2', '3'])
     expect(filterProducts(products, { q: 'pot', categoryId: 'a' })).toEqual([])

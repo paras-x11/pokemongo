@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router'
 import { PagedProductGrid } from '@/components/ProductCard'
 import { SearchForm } from '@/components/SearchForm'
 import { EmptyState, ErrorState } from '@/components/ui/misc'
+import { NativeSelect } from '@/components/ui/input'
+import { CATALOGUE_STATUSES, CATALOGUE_STATUS_LABELS, productBadges } from '@/lib/catalogue'
 import { useCategories, useLabels, usePublicProducts } from '@/hooks/queries'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { filterProducts } from '@/lib/filter'
@@ -14,18 +16,21 @@ export function ProductsPage() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const categorySlug = params.get('category') ?? ''
+  const availability = params.get('availability') ?? ''
+  const status = CATALOGUE_STATUSES.find((value) => value === availability) ?? ''
+  const badge = params.get('badge') ?? ''
 
   const categories = useCategories()
   const products = usePublicProducts()
 
   const category = categories.data?.find((c) => c.slug === categorySlug)
-  const filtered = useMemo(
-    () => filterProducts(products.data ?? [], { q, categoryId: category?.id ?? null, categories: categories.data ?? [] }),
-    [products.data, q, category?.id, categories.data],
-  )
+  const badgeOptions = useMemo(() => [...new Map((products.data ?? []).flatMap(productBadges).map((value) => [value.toLowerCase(), value])).values()].sort((a, b) => a.localeCompare(b)), [products.data])
+  const filtered = filterProducts(products.data ?? [], { q, categoryId: category?.id, categories: categories.data ?? [], availability: status, badge })
 
-  function update(next: { q?: string; category?: string }) {
+  function update(next: { q?: string; category?: string; availability?: string; badge?: string }) {
     const p = new URLSearchParams(params)
+    if (categorySlug) p.set('category', categorySlug)
+    else p.delete('category')
     for (const [k, v] of Object.entries(next)) {
       if (v) p.set(k, v)
       else p.delete(k)
@@ -61,6 +66,20 @@ export function ProductsPage() {
               {c.name}
             </Chip>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <NativeSelect aria-label="Filter by availability" value={status} onChange={(e) => update({ availability: e.target.value })} className="w-auto max-w-full">
+            <option value="">All availability</option>
+            {CATALOGUE_STATUSES.map((value) => <option key={value} value={value}>{CATALOGUE_STATUS_LABELS[value]}</option>)}
+          </NativeSelect>
+          {(badgeOptions.length > 0 || badge) && <NativeSelect aria-label="Filter by badge" value={badge} onChange={(e) => update({ badge: e.target.value })} className="w-auto max-w-full">
+            <option value="">All badges</option>
+            {badge && !badgeOptions.includes(badge) && <option value={badge}>{badge}</option>}
+            {badgeOptions.map((value) => <option key={value} value={value}>{value}</option>)}
+          </NativeSelect>}
+          {(categorySlug || q || status || badge) && (
+            <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
+          )}
         </div>
       </div>
 

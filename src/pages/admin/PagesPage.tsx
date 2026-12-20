@@ -242,7 +242,7 @@ export function PagesPage() {
         description={
           toDelete?.note
             ? `The page and all its blocks are deleted. This also removes: ${toDelete.note}.`
-            : 'The page and all its blocks are deleted. You can get it back from the commit history on GitHub.'
+            : 'The page and all its blocks are deleted. You can recover it from a saved catalogue backup.'
         }
         onConfirm={() => void confirmDelete()}
         busy={deleting}

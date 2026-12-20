@@ -35,7 +35,7 @@ export function PaymentMethods({ variant = 'list', className }: { variant?: 'lis
   if (!methods || methods.length === 0) return null
 
   if (variant === 'icons') {
-    const badge = 'inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs font-medium'
+    const badge = 'inline-flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs font-medium [overflow-wrap:anywhere]'
     return (
       <div className={className}>
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('payments.title')}</p>
@@ -44,7 +44,7 @@ export function PaymentMethods({ variant = 'list', className }: { variant?: 'lis
             const href = paymentLink(m.url)
             const content = <><PaymentIcon kind={m.kind} className="size-3.5" />{m.label}</>
             return (
-              <li key={m.id} title={m.note || undefined}>
+              <li key={m.id} title={m.note || undefined} className="min-w-0 max-w-full">
                 {href ? (
                   <a href={href} target="_blank" rel="noopener noreferrer" className={cn(badge, 'text-primary hover:border-primary')}>
                     {content}<ArrowUpRight className="size-3.5" aria-hidden="true" />

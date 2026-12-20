@@ -21,6 +21,7 @@ const named = <T, K extends keyof T>(p: Promise<T>, key: K) =>
   p.then((m) => ({ default: m[key] as ComponentType }))
 const LoginPage = lazy(() => named(import('@/pages/admin/LoginPage'), 'LoginPage'))
 const AdminLayout = lazy(() => named(import('@/pages/admin/AdminLayout'), 'AdminLayout'))
+const BackupPage = lazy(() => named(import('@/pages/admin/BackupPage'), 'BackupPage'))
 const DashboardPage = lazy(() => named(import('@/pages/admin/DashboardPage'), 'DashboardPage'))
 const ProductsAdminPage = lazy(() => named(import('@/pages/admin/ProductsAdminPage'), 'ProductsAdminPage'))
 const ProductEditPage = lazy(() => named(import('@/pages/admin/ProductEditPage'), 'ProductEditPage'))
@@ -99,6 +100,7 @@ function RouteTable() {
         <Route element={<RequireOwner />}>
           <Route element={<AdminLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="backup" element={<BackupPage />} />
             <Route path="products" element={<ProductsAdminPage />} />
             <Route path="products/new" element={<ProductEditPage />} />
             <Route path="products/:id" element={<ProductEditPage />} />

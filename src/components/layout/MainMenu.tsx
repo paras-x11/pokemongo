@@ -32,7 +32,7 @@ export function useMenuEntries(menu: MenuItem[] | undefined): MenuEntry[] {
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+    'rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent hover:text-accent-foreground',
     isActive ? 'text-primary' : 'text-muted-foreground',
   )
 
@@ -85,7 +85,7 @@ function Dropdown({ label, entries }: { label: string; entries: MenuEntry[] }) {
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open && (
-        <ul className="absolute left-0 top-full z-50 mt-1 min-w-48 rounded-xl border bg-popover p-1 shadow-xl animate-fade-in">
+        <ul className="absolute left-0 top-full z-50 mt-1 max-h-[70vh] min-w-52 overflow-y-auto rounded-xl border bg-popover p-1 shadow-xl animate-fade-in">
           {entries.map((c) => (
             <li key={c.id}>
               <EntryLink e={c} className={(s) => cn(itemClass(s), 'block')} />
@@ -106,7 +106,7 @@ export function DesktopMenu({ entries }: { entries: MenuEntry[] }) {
   // items with sub-items inside "More" are flattened to keep it one level deep
   const more = rest.flatMap((e) => (e.children.length > 0 ? [...(e.link ? [{ ...e, children: [] }] : []), ...e.children] : [e]))
   return (
-    <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
+    <nav className="ml-4 hidden min-w-0 items-center gap-1 whitespace-nowrap xl:flex" aria-label="Main">
       {inline.map((e) =>
         e.children.length > 0 ? (
           <Dropdown key={e.id} label={e.label} entries={[...(e.link ? [{ ...e, children: [] }] : []), ...e.children]} />
@@ -124,7 +124,7 @@ export function MobileMenu({ entries, onNavigate }: { entries: MenuEntry[]; onNa
   const [openId, setOpenId] = useState<string | null>(null)
   const mobileItem = ({ isActive }: { isActive: boolean }) => cn(itemClass({ isActive }), 'flex min-h-11 items-center')
   return (
-    <nav className="flex flex-col" aria-label="Mobile">
+    <nav className="flex flex-col gap-1" aria-label="Mobile">
       {entries.map((e) =>
         e.children.length > 0 ? (
           <div key={e.id}>

@@ -4,9 +4,9 @@
     "site_name": "x11 Hub",
     "tagline": "Shiny Showcase & Trade Hub - DM on Insta!",
     "logo_url": null,
-    "banner_url": null,
-    "banner_title": "Discover something you'll love",
-    "banner_subtitle": "Browse the collection and message us on Instagram to order.",
+    "banner_url": "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp",
+    "banner_title": "Explore the Pokémon GO collection",
+    "banner_subtitle": "Discover shiny, legendary and special background Pokémon. Browse the collection and get in touch about your favourites.",
     "currency_code": "USD",
     "footer_text": "Questions? Message us on Instagram, we reply fast.",
     "updated_at": "2026-12-13T13:11:54.265Z"
@@ -14,14 +14,14 @@
   "categories": [
     {
       "id": "00000000-0000-4000-8000-00000000c001",
-      "name": "Accessories",
-      "slug": "accessories",
-      "description": "Bags, wallets and everyday carry.",
-      "image_url": "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=1200&q=80&fm=webp",
+      "name": "Shiny Legendaries",
+      "slug": "shiny-legendaries",
+      "description": "Rare 5-star raid & Legendary shinies from the Parasx11 Vault. —spot something you need? DM on Instagram for cool trades",
+      "image_url": "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp",
       "sort_order": 1,
       "is_active": true,
       "created_at": "2026-01-01T00:00:00.000Z",
-      "updated_at": "2026-01-01T00:00:00.000Z"
+      "updated_at": "2026-12-13T14:54:09.074Z"
     },
     {
       "id": "00000000-0000-4000-8000-00000000c002",
@@ -44,6 +44,116 @@
       "is_active": true,
       "created_at": "2026-01-01T00:00:00.000Z",
       "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "8f43b98a-84ad-478c-b57c-52863784546f",
+      "name": "Shiny Pokemon",
+      "slug": "shiny-pokemon",
+      "description": "",
+      "image_url": null,
+      "sort_order": 101,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "9ffcc77d-4553-4665-b0b9-21c14f274b95",
+      "name": "Legendary Pokemon",
+      "slug": "legendary-pokemon",
+      "description": "",
+      "image_url": null,
+      "sort_order": 102,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "name": "Special Background",
+      "slug": "special-background",
+      "description": "",
+      "image_url": null,
+      "sort_order": 103,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+      "name": "Event Background",
+      "slug": "event-background",
+      "description": "",
+      "image_url": null,
+      "sort_order": 104,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "d95c7ead-9ffb-411d-9de7-320978537235",
+      "name": "Costume Pokemon",
+      "slug": "costume-pokemon",
+      "description": "",
+      "image_url": null,
+      "sort_order": 105,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "6828c267-216a-4647-8103-a6e39926180b",
+      "name": "Ultra Beasts",
+      "slug": "ultra-beasts",
+      "description": "",
+      "image_url": null,
+      "sort_order": 106,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "47dc5431-b520-4ea9-8f6a-2aeed638041b",
+      "name": "Rare and Regional Pokemon",
+      "slug": "rare-regional-pokemon",
+      "description": "",
+      "image_url": null,
+      "sort_order": 107,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
+      "name": "Regular Pokemon",
+      "slug": "regular-pokemon",
+      "description": "",
+      "image_url": null,
+      "sort_order": 108,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
+      "name": "Raid Invites",
+      "slug": "raid-invites",
+      "description": "",
+      "image_url": null,
+      "sort_order": 109,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
+    },
+    {
+      "id": "a341f71f-9b3e-4db6-af8c-2a6be4745bb5",
+      "name": "Special Offers",
+      "slug": "special-offers",
+      "description": "",
+      "image_url": null,
+      "sort_order": 110,
+      "is_active": true,
+      "created_at": "2026-12-20T10:28:45.380Z",
+      "updated_at": "2026-12-20T10:28:45.380Z"
     }
   ],
   "products": [
@@ -114,6 +224,463 @@
       "sort_order": 1,
       "created_at": "2026-01-01T00:00:00.000Z",
       "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "2a8d4abd-b324-4bd3-985d-c0f90cd7a9f5",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
+      "additional_category_ids": [
+        "009f5fdf-ce90-4def-b451-20fc5da8d3f1"
+      ],
+      "name": "Demo - Shiny Rayquaza",
+      "slug": "demo-shiny-rayquaza",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "static",
+      "price": 24.99,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Shiny",
+        "Legendary",
+        "Special Background"
+      ],
+      "is_new": true,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "2f1b2e76-d29c-40c8-b840-0b3c486b80ee",
+      "category_id": "8f43b98a-84ad-478c-b57c-52863784546f",
+      "additional_category_ids": [],
+      "name": "Demo - Shiny Eevee",
+      "slug": "demo-shiny-eevee",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 4.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Shiny"
+      ],
+      "is_new": true,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "5d68dc15-ad37-4132-903d-1218383dece3",
+      "category_id": "9ffcc77d-4553-4665-b0b9-21c14f274b95",
+      "additional_category_ids": [],
+      "name": "Demo - Mewtwo",
+      "slug": "demo-legendary-mewtwo",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "static",
+      "price": 14.99,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Legendary"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "c0e00270-fd77-4315-8525-82246fa2155b",
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "additional_category_ids": [],
+      "name": "Demo - Special Background Kyogre",
+      "slug": "demo-special-background-kyogre",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Special Background",
+        "Legendary"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "ab24e5bc-d3a6-4f0c-aa40-05ca277f371c",
+      "category_id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+      "additional_category_ids": [],
+      "name": "Demo - Event Background Groudon",
+      "slug": "demo-event-background-groudon",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "static",
+      "price": 19.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "reserved",
+      "badges": [
+        "Demo",
+        "Event Background",
+        "Legendary"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "7b812cb4-9717-4175-bfd0-4857ddcff4d4",
+      "category_id": "d95c7ead-9ffb-411d-9de7-320978537235",
+      "additional_category_ids": [],
+      "name": "Demo - Costume Pikachu",
+      "slug": "demo-costume-pikachu",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 6.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Costume"
+      ],
+      "is_new": true,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "8a48cdaa-5e37-448f-9e37-d3c78cca5cc4",
+      "category_id": "6828c267-216a-4647-8103-a6e39926180b",
+      "additional_category_ids": [],
+      "name": "Demo - Nihilego",
+      "slug": "demo-ultra-beast-nihilego",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 9.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "unavailable",
+      "badges": [
+        "Demo",
+        "Ultra Beast"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "65518d16-4adb-4c7a-8d4e-f179515f09ba",
+      "category_id": "47dc5431-b520-4ea9-8f6a-2aeed638041b",
+      "additional_category_ids": [],
+      "name": "Demo - Regional Tropius",
+      "slug": "demo-regional-tropius",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Rare",
+        "Regional"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "4f2c154a-74e1-429e-9424-db44557418d0",
+      "category_id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
+      "additional_category_ids": [],
+      "name": "Demo - Bulbasaur",
+      "slug": "demo-regular-bulbasaur",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 1.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "4a5a5e2b-f618-42f4-9a7f-4d52a7ec9cc2",
+      "category_id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
+      "additional_category_ids": [],
+      "name": "Demo - 1 Raid Invite",
+      "slug": "demo-one-raid-invite",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": {
+        "type": "any",
+        "boss": "",
+        "quantity": 1,
+        "availability": "available",
+        "starts_on": null,
+        "ends_on": null
+      }
+    },
+    {
+      "id": "95fd7d6c-d13a-4232-a14b-106087105323",
+      "category_id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
+      "additional_category_ids": [],
+      "name": "Demo - 5 Raid Invite Bundle",
+      "slug": "demo-five-raid-invites",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "static",
+      "price": 9.99,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": {
+        "type": "legendary",
+        "boss": "Rayquaza",
+        "quantity": 5,
+        "availability": "available",
+        "starts_on": null,
+        "ends_on": null
+      }
+    },
+    {
+      "id": "4e8a32cf-72f7-4552-ad42-18afebe7e5af",
+      "category_id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
+      "additional_category_ids": [],
+      "name": "Demo - 10 Mega Raid Invites",
+      "slug": "demo-ten-mega-raid-invites",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 19.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": {
+        "type": "mega",
+        "boss": "Rayquaza",
+        "quantity": 10,
+        "availability": "available",
+        "starts_on": "2026-12-27",
+        "ends_on": "2027-01-03"
+      }
+    },
+    {
+      "id": "2ec5a73d-d015-4a0e-b31d-40084da0cb8a",
+      "category_id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
+      "additional_category_ids": [],
+      "name": "Demo - Custom Event Raid Bundle",
+      "slug": "demo-custom-event-raid",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": {
+        "type": "event",
+        "boss": "",
+        "quantity": null,
+        "availability": "unavailable",
+        "starts_on": null,
+        "ends_on": null
+      }
+    },
+    {
+      "id": "c60f6188-7f6e-47b3-988c-3cbd4a9cdd2a",
+      "category_id": "a341f71f-9b3e-4db6-af8c-2a6be4745bb5",
+      "additional_category_ids": [
+        "8f43b98a-84ad-478c-b57c-52863784546f"
+      ],
+      "name": "Demo - Shiny Collection Bundle",
+      "slug": "demo-shiny-collection-bundle",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp"
+      ],
+      "price_type": "static",
+      "price": 12.99,
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Shiny",
+        "Bundle"
+      ],
+      "is_new": true,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "c995651b-78ea-49d7-a987-ff5f74980de9",
+      "category_id": "00000000-0000-4000-8000-00000000c002",
+      "additional_category_ids": [],
+      "name": "Demo - Desk Plant",
+      "slug": "demo-desk-plant",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=1200&q=80&fm=webp",
+        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1200&q=80&fm=webp"
+      ],
+      "price_type": "static",
+      "price": 7.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "34287541-f392-4dad-8201-7832a3a91eb1",
+      "category_id": "00000000-0000-4000-8000-00000000c003",
+      "additional_category_ids": [],
+      "name": "Demo - Accessory Sample",
+      "slug": "demo-gadget-accessory",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [
+        "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200&q=80&fm=webp",
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=80&fm=webp"
+      ],
+      "price_type": "static",
+      "price": 11.99,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "a173a47c-943a-4d75-aeb8-7c62037e2a28",
+      "category_id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
+      "additional_category_ids": [],
+      "name": "Demo - Hidden Draft",
+      "slug": "demo-hidden-draft",
+      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
+      "images": [],
+      "price_type": "static",
+      "price": 2.99,
+      "is_active": false,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-20T13:48:36.674Z",
+      "updated_at": "2026-12-20T13:48:36.674Z",
+      "availability": "available",
+      "badges": [
+        "Demo",
+        "Draft"
+      ],
+      "is_new": false,
+      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
     }
   ],
   "contacts": [
@@ -129,7 +696,15 @@
       "updated_at": "2026-12-13T11:25:09.942Z"
     }
   ],
-  "labels": {},
+  "labels": {
+    "nav.products": "All Pokémon",
+    "home.browse": "Browse collection",
+    "home.categories": "Explore collections",
+    "product.buy": "Inquire",
+    "list.products_title": "Pokémon catalogue",
+    "search.placeholder": "Search the collection",
+    "list.search_placeholder": "Search by name, collection or badge"
+  },
   "payments": [
     {
       "id": "00000000-0000-4000-8000-00000000d001",
@@ -152,7 +727,7 @@
   ],
   "footer": {
     "text": "",
-    "copyright": "© {year} -  {site} - Created with ♡  by Paras",
+    "copyright": "© {site} {year} - Created with ♡ by Paras",
     "show_contacts": true,
     "show_payments": true,
     "columns": [
@@ -168,8 +743,334 @@
               "url": "https://www.youtube.com/@Parasx11"
             },
             "new_tab": false
+          },
+          {
+            "id": "d375e587-6d74-4e6a-b449-62acc1c3403d",
+            "label": "Patreon",
+            "target": {
+              "type": "url",
+              "url": "https://www.patreon.com/cw/Parasx11"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "4d11d941-d66c-4bbd-a88b-2996ca82b712",
+            "label": "Buy Me a Coffee ☕",
+            "target": {
+              "type": "url",
+              "url": "https://ko-fi.com/parasx11"
+            },
+            "new_tab": false
           }
         ]
+      },
+      {
+        "id": "acdeb55c-0660-4fe5-837b-6b6be4c3990b",
+        "title": "Explore",
+        "links": [
+          {
+            "id": "649f3612-f7bf-4e02-8d70-71b9d9fb1484",
+            "label": "Pokémon catalogue",
+            "target": {
+              "type": "products"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "2b96b02e-967e-4330-811f-6dff2d63b1fd",
+            "label": "Raid Invites",
+            "target": {
+              "type": "category",
+              "id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "63ebc476-6250-463c-b8a6-e7c5c6bf7bed",
+            "label": "Special Offers",
+            "target": {
+              "type": "category",
+              "id": "a341f71f-9b3e-4db6-af8c-2a6be4745bb5"
+            },
+            "new_tab": false
+          }
+        ]
+      },
+      {
+        "id": "8a66ef72-b0d8-4f03-a6f7-b9ce405b5779",
+        "title": "Information",
+        "links": [
+          {
+            "id": "b88c075c-9c02-4f41-80e3-3ce6591ae9fc",
+            "label": "FAQ",
+            "target": {
+              "type": "page",
+              "id": "7bf11ce5-4e02-4471-906c-f9797dcd9174"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "b97a45f4-dafd-4a9a-bf86-7ac48f6e7278",
+            "label": "Contact",
+            "target": {
+              "type": "page",
+              "id": "8fad172e-0b6b-45a9-a587-225e561c8508"
+            },
+            "new_tab": false
+          }
+        ]
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "default-home",
+      "title": "Home",
+      "slug": "",
+      "seo_description": "",
+      "is_home": true,
+      "is_active": true,
+      "blocks": [
+        {
+          "id": "default-home-hero",
+          "type": "hero",
+          "is_active": true,
+          "props": {
+            "title": "Explore the Pokémon GO collection",
+            "subtitle": "Discover shiny, legendary and special background Pokémon. Browse the collection and get in touch about your favourites.",
+            "image": "media/eb6eb0f7-2687-424d-a6aa-4e87d11b7053.webp",
+            "button_label": "",
+            "button_target": {
+              "type": "products"
+            },
+            "show_contact_button": true
+          }
+        },
+        {
+          "id": "default-home-search",
+          "type": "search",
+          "is_active": true,
+          "props": {
+            "title": ""
+          }
+        },
+        {
+          "id": "default-home-featured",
+          "type": "featured_products",
+          "is_active": true,
+          "props": {
+            "title": "",
+            "count": 8,
+            "show_view_all": true
+          }
+        },
+        {
+          "id": "default-home-categories",
+          "type": "categories",
+          "is_active": true,
+          "props": {
+            "title": "",
+            "layout": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "7bf11ce5-4e02-4471-906c-f9797dcd9174",
+      "title": "FAQ",
+      "slug": "faq",
+      "seo_description": "",
+      "is_home": false,
+      "is_active": true,
+      "blocks": [
+        {
+          "id": "5a21a2f9-2b9e-4dfb-9def-3d305dfc0aec",
+          "type": "faq",
+          "is_active": true,
+          "props": {
+            "title": "Frequently asked questions",
+            "items": [
+              {
+                "id": "e4c3ccaa-4ac4-4379-9c22-62b732d92f76",
+                "q": "How do I inquire about a Pokemon?",
+                "a": "Open a listing and use its inquiry button to contact us about availability and details."
+              },
+              {
+                "id": "7488405e-3f28-4647-a3b6-c5215164d5e9",
+                "q": "Can I pay on this website?",
+                "a": "This website displays the catalogue. Use the contact options to discuss a listing."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8fad172e-0b6b-45a9-a587-225e561c8508",
+      "title": "Contact",
+      "slug": "contact",
+      "seo_description": "",
+      "is_home": false,
+      "is_active": true,
+      "blocks": [
+        {
+          "id": "786d27e8-9b60-4659-8ac9-ac08a8bc31bf",
+          "type": "contact_cta",
+          "is_active": true,
+          "props": {
+            "title": "Contact us",
+            "text": "Message us about the collection or a specific listing."
+          }
+        }
+      ]
+    }
+  ],
+  "header": {
+    "show_logo": true,
+    "show_name": true,
+    "show_search": true,
+    "show_theme_toggle": true,
+    "bottom_bar": true,
+    "announcement": {
+      "is_active": false,
+      "text": "",
+      "target": null
+    },
+    "menu": [
+      {
+        "id": "818e34df-4d6b-469f-80e7-08b93777d33b",
+        "label": "Home",
+        "target": {
+          "type": "home"
+        },
+        "new_tab": false
+      },
+      {
+        "id": "cba3acaf-2210-4eb0-a671-5c9e586c560d",
+        "label": "Pokémon",
+        "target": {
+          "type": "products"
+        },
+        "new_tab": false,
+        "children": [
+          {
+            "id": "64f34d20-a6ce-4acc-bbb7-b57186bcbc30",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "00000000-0000-4000-8000-00000000c001"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "6cdab7a8-3140-499e-89b7-b6d8d9654f03",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "8f43b98a-84ad-478c-b57c-52863784546f"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "b20fc212-21dd-4bae-96a4-14a1e73a2dae",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "9ffcc77d-4553-4665-b0b9-21c14f274b95"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "2b1eae58-3838-4cde-a3a5-cb1f2a67ea65",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "f4ed4ffb-f7e6-422b-9f77-de4003fbe3fb",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "156a75e3-da44-4081-8c2c-6bf383af4e9e",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "d95c7ead-9ffb-411d-9de7-320978537235"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "d5ef6e34-ad09-46cd-9c77-197013596c67",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "6828c267-216a-4647-8103-a6e39926180b"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "3c97120b-e2bb-45a2-ab7e-7311dde0db5b",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "47dc5431-b520-4ea9-8f6a-2aeed638041b"
+            },
+            "new_tab": false
+          },
+          {
+            "id": "a3191ada-3979-4ffc-a01c-933ce06bccb5",
+            "label": "",
+            "target": {
+              "type": "category",
+              "id": "115b004b-9270-44e7-9dbe-a947d084d4f8"
+            },
+            "new_tab": false
+          }
+        ]
+      },
+      {
+        "id": "1e4ead84-9c3c-4b90-bc97-a98afbd98d98",
+        "label": "",
+        "target": {
+          "type": "category",
+          "id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197"
+        },
+        "new_tab": false
+      },
+      {
+        "id": "41c85872-29aa-4844-b265-b411a3e0f9be",
+        "label": "",
+        "target": {
+          "type": "category",
+          "id": "a341f71f-9b3e-4db6-af8c-2a6be4745bb5"
+        },
+        "new_tab": false
+      },
+      {
+        "id": "757adaf8-491f-4172-b03c-9862f0e0fefc",
+        "label": "FAQ",
+        "target": {
+          "type": "page",
+          "id": "7bf11ce5-4e02-4471-906c-f9797dcd9174"
+        },
+        "new_tab": false
+      },
+      {
+        "id": "52bc085a-00aa-47d3-8eb7-4a67c9cfe1cd",
+        "label": "Contact",
+        "target": {
+          "type": "page",
+          "id": "8fad172e-0b6b-45a9-a587-225e561c8508"
+        },
+        "new_tab": false
       }
     ]
   }

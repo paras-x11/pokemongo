@@ -1,6 +1,8 @@
+import { productCategoryIds } from '@/lib/product-categories'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowRight, ChevronDown, Quote, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronDown, Quote } from 'lucide-react'
+import { CatalogueImage } from '@/components/CatalogueImage'
 import { CategoryCard, CategoryCardSkeleton } from '@/components/CategoryCard'
 import { PaymentMethods } from '@/components/PaymentMethods'
 import { PlatformIcon } from '@/components/PlatformIcon'
@@ -31,8 +33,8 @@ function SectionHeader({ title, to, linkLabel }: { title: string; to?: string; l
   const t = useLabels()
   if (!title && !to) return null
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="text-xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+    <div className="mb-5 flex items-end justify-between gap-4 border-b pb-3">
+      <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
       {to && (
         <Link to={to} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
           {linkLabel ?? t('home.view_all')} <ArrowRight className="size-4" />
@@ -57,27 +59,13 @@ function HeroBlock({ props }: { props: Props }) {
   const subtitle = str(props.subtitle)
 
   return (
-    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-violet-600 via-fuchsia-600 to-pink-500 text-white shadow-2xl shadow-fuchsia-500/20">
-      {image ? (
-        <>
-          <img src={image} alt="" className="absolute inset-0 -z-10 size-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/75 via-black/45 to-black/10" />
-        </>
-      ) : (
-        <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-40">
-          <div className="absolute -right-20 -top-20 size-80 rounded-full bg-white/30 blur-3xl" />
-          <div className="absolute -bottom-24 left-10 size-72 rounded-full bg-amber-300/40 blur-3xl" />
-        </div>
-      )}
-      <div className="flex min-h-95 flex-col justify-center gap-5 px-6 py-14 sm:min-h-110 sm:px-12 lg:max-w-3xl animate-fade-in">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-          <Sparkles className="size-3.5" /> {settings?.site_name || 'New collection'}
-        </span>
-        <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
+    <section className={cn('store-hero relative isolate overflow-hidden rounded-3xl border border-white/10', image && 'grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]')}>
+      <div className="flex min-h-64 flex-col justify-center gap-5 px-6 py-10 sm:min-h-85 sm:px-10 lg:px-12 animate-fade-in">
+        <h1 className="max-w-xl text-4xl font-extrabold leading-[1.07] tracking-tight sm:text-5xl lg:text-[3.4rem]">{title}</h1>
         {subtitle && <p className="max-w-xl text-base text-white/85 sm:text-lg">{subtitle}</p>}
         <div className="flex flex-wrap gap-3 pt-2">
           {button && (
-            <Button asChild size="lg" className="bg-white text-black shadow-lg hover:bg-white/90">
+            <Button asChild size="lg" className="bg-[#69e5cc] text-[#082722] shadow-lg hover:bg-[#a2f1df]">
               <SmartLink link={button}>
                 {str(props.button_label) || t('home.browse')} <ArrowRight />
               </SmartLink>
@@ -92,6 +80,9 @@ function HeroBlock({ props }: { props: Props }) {
           )}
         </div>
       </div>
+      {image && <div className="store-hero-art relative min-w-0 overflow-hidden lg:min-h-full">
+        <CatalogueImage src={image} alt="" className="block aspect-[16/10] w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto lg:size-full" fetchPriority="high" />
+      </div>}
     </section>
   )
 }
@@ -185,7 +176,7 @@ function SearchBlock({ props }: { props: Props }) {
         onSubmit={() => navigate(searchUrl(q))}
         label="Search the store"
         placeholder={t('search.placeholder')}
-        className="rounded-2xl bg-background p-2 shadow-xl ring-1 ring-border"
+        className="rounded-2xl bg-card p-2 shadow-sm ring-1 ring-border"
       />
     </section>
   )
@@ -220,7 +211,7 @@ function ProductGridBlock({ props, id }: { props: Props; id: string }) {
   const categories = useCategories()
   const categoryId = str(props.category_id)
   const category = categories.data?.find((c) => c.id === categoryId)
-  const items = useMemo(() => (products.data ?? []).filter((p) => !categoryId || p.category_id === categoryId), [products.data, categoryId])
+  const items = useMemo(() => (products.data ?? []).filter((p) => !categoryId || (category && productCategoryIds(p).includes(categoryId))), [products.data, categoryId, category])
   const to = bool(props.show_view_all, true) ? (category ? `/c/${category.slug}` : '/products') : undefined
   return (
     <section aria-label={str(props.title) || 'Products'}>
@@ -242,13 +233,13 @@ function CategoriesBlock({ props }: { props: Props }) {
   const products = usePublicProducts()
   const counts = useMemo(() => {
     const m = new Map<string, number>()
-    products.data?.forEach((p) => m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1))
+    products.data?.forEach((p) => productCategoryIds(p).forEach((id) => m.set(id, (m.get(id) ?? 0) + 1)))
     return m
   }, [products.data])
   const scroll = str(props.layout, 'grid') === 'scroll'
   const wrap = scroll
     ? 'flex snap-x gap-3 overflow-x-auto pb-2 [&>*]:w-44 [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-56'
-    : 'grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3'
+    : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4'
   return (
     <section aria-label="Categories">
       <SectionHeader title={str(props.title) || t('home.categories')} />

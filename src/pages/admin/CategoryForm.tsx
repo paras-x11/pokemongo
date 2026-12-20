@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ImageUpload } from '@/components/ImageUpload'
+import { imageUploadsBusy, useImageUploadsBusy } from '@/lib/image-upload-jobs'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
@@ -48,6 +49,7 @@ export function CategoryForm({
   submitting?: boolean
 }) {
   const [slugTouched, setSlugTouched] = useState(Boolean(initial))
+  const preparingPhotos = useImageUploadsBusy()
   const {
     register,
     handleSubmit,
@@ -66,7 +68,7 @@ export function CategoryForm({
   })
 
   return (
-    <form onSubmit={handleSubmit((v) => onSubmit(formToCategoryInput(v)))} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit((v) => { if (!imageUploadsBusy()) return onSubmit(formToCategoryInput(v)) })} className="space-y-4" noValidate>
       <Field label="Name" htmlFor="cat-name" error={errors.name?.message}>
         <Input id="cat-name" {...nameField} aria-invalid={!!errors.name} autoFocus />
       </Field>
@@ -126,8 +128,8 @@ export function CategoryForm({
         <Button variant="outline" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" disabled={submitting}>
-          {submitting && <Spinner className="size-4" />} Save category
+        <Button type="submit" disabled={submitting || preparingPhotos}>
+          {(submitting || preparingPhotos) && <Spinner className="size-4" />} {preparingPhotos ? 'Preparing photo...' : 'Save category'}
         </Button>
       </div>
     </form>

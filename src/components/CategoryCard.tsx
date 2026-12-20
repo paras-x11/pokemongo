@@ -1,47 +1,53 @@
 import { Link } from 'react-router'
-import { ArrowRight, LayoutGrid } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, CircleDot, Crown, Image, LayoutGrid, MapPin, Orbit, PartyPopper, Sparkles, Tag, Zap } from 'lucide-react'
 import type { Category } from '@/lib/types'
 import { Skeleton } from './ui/misc'
+import { CatalogueImage } from './CatalogueImage'
+
+const collectionIcons = {
+  'shiny-legendaries': Sparkles,
+  'shiny-pokemon': Sparkles,
+  'legendary-pokemon': Crown,
+  'special-background': Image,
+  'event-background': CalendarDays,
+  'costume-pokemon': PartyPopper,
+  'ultra-beasts': Orbit,
+  'rare-regional-pokemon': MapPin,
+  'regular-pokemon': CircleDot,
+  'raid-invites': Zap,
+  'special-offers': Tag,
+} as const
 
 export function CategoryCard({ category, count }: { category: Category; count?: number }) {
+  const Icon = collectionIcons[category.slug as keyof typeof collectionIcons] ?? LayoutGrid
   return (
     <Link
-      to={`/c/${category.slug}`}
-      className="group relative block aspect-4/3 overflow-hidden rounded-2xl bg-muted shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl animate-fade-in"
+      to={'/c/' + category.slug}
+      className="collection-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg animate-fade-in"
     >
-      {category.image_url ? (
-        <img
-          src={category.image_url}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={800}
-          height={600}
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
-      ) : (
-        <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-violet-500/30 to-pink-500/30">
-          <LayoutGrid className="size-10 text-white/80" />
-        </div>
-      )}
-      <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white sm:p-4">
+      <div data-collection={category.slug} className="collection-art relative aspect-[16/9] overflow-hidden">
+        {category.image_url ? (
+          <CatalogueImage src={category.image_url} alt="" width={800} height={450} loading="lazy" decoding="async"
+            className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center">
+            <span className="collection-icon grid size-14 place-items-center rounded-2xl sm:size-18">
+              <Icon className="size-7 sm:size-9" aria-hidden="true" />
+            </span>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 items-center justify-between gap-2 p-3 sm:p-4">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-base font-bold leading-tight sm:text-lg">{category.name}</h3>
-          {count !== undefined && (
-            <p className="text-xs text-white/80">
-              {count} {count === 1 ? 'product' : 'products'}
-            </p>
-          )}
+          <h3 className="text-sm font-bold leading-snug [overflow-wrap:anywhere] sm:text-base">{category.name}</h3>
+          {count !== undefined && <p className="mt-1 text-xs text-muted-foreground">{count} {count === 1 ? 'product' : 'products'}</p>}
         </div>
-        <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-white/20 backdrop-blur transition-colors group-hover:bg-white group-hover:text-black sm:grid">
-          <ArrowRight className="size-4" />
-        </span>
+        <ArrowUpRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
       </div>
     </Link>
   )
 }
 
 export function CategoryCardSkeleton() {
-  return <Skeleton className="aspect-4/3 rounded-2xl" />
+  return <div className="overflow-hidden rounded-2xl border bg-card"><Skeleton className="aspect-[16/9] rounded-none" /><div className="space-y-2 p-4"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-1/3" /></div></div>
 }

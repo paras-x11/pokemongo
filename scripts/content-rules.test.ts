@@ -29,6 +29,16 @@ describe('the sample catalogue', () => {
   })
 })
 
+describe('additional category validation', () => {
+  it('accepts old single-category listings and valid additional categories', () => {
+    expect(edit(s => { s.products[0].additional_category_ids = [s.categories[1].id] })).toEqual([])
+  })
+  it('rejects nonexistent and repeated categories', () => {
+    expect(edit(s => { s.products[0].additional_category_ids = ['missing'] })[0]).toMatch(/additional category does not exist/)
+    expect(edit(s => { s.products[0].additional_category_ids = [s.products[0].category_id] })[0]).toMatch(/assigned twice/)
+  })
+})
+
 describe('photo addresses', () => {
   it('accepts photos from this site and https links only', () => {
     for (const ok of ['media/a1b2.webp', 'media/My-photo_2.JPG'.toLowerCase(), 'https://images.example.com/a.webp']) {

@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  bulkUpdateProducts,
+  duplicateProduct,
   createCategory,
   createContactLink,
   createPage,
@@ -98,6 +100,20 @@ describe('what visitors see (read from the deployed site)', () => {
     }
   })
 
+  it('keeps a product visible through an active additional category', async () => {
+    setup((s) => {
+      s.products[0].additional_category_ids = [s.categories[1].id]
+      s.categories[0].is_active = false
+    })
+    expect((await fetchPublicProducts()).some((p) => p.slug === 'classic-leather-watch')).toBe(true)
+    setup((s) => {
+      s.products[0].additional_category_ids = [s.categories[1].id]
+      s.categories[0].is_active = false
+      s.categories[1].is_active = false
+    })
+    expect((await fetchPublicProducts()).some((p) => p.slug === 'classic-leather-watch')).toBe(false)
+  })
+
   it('points photos stored in the repo to the deployed site, and leaves https links alone', async () => {
     setup((s) => {
       s.categories[0].image_url = 'media/cat.webp'
@@ -167,6 +183,14 @@ describe('categories', () => {
     expect(fake.headSha()).toBe(head)
   })
 
+  it('blocks deleting a category assigned as an additional membership', async () => {
+    const c = await createCategory(category())
+    const p = await createProduct(product('00000000-0000-4000-8000-00000000c001', { additional_category_ids: [c.id] }))
+    await expect(deleteCategory(c.id)).rejects.toThrow(PRODUCTS_IN_CATEGORY_MESSAGE)
+    await updateProduct(p.id, { additional_category_ids: [] })
+    await expect(deleteCategory(c.id)).resolves.toBeUndefined()
+  })
+
   it('says so when the category was already deleted elsewhere', async () => {
     const e = await updateCategory('missing-id', { name: 'x' }).catch((x) => x)
     expect(e.message).toMatch(/no longer exists/)
@@ -174,6 +198,54 @@ describe('categories', () => {
 })
 
 describe('products', () => {
+  it('persists and updates raid details through the product API', async () => {
+    const input = product('00000000-0000-4000-8000-00000000c001', {
+      raid: { boss: 'Rayquaza', type: 'mega', quantity: 5, availability: 'available', starts_on: null, ends_on: null },
+    })
+    const p = await createProduct(input)
+    expect(p.raid).toMatchObject({ quantity: 5, boss: 'Rayquaza' })
+    await updateProduct(p.id, { raid: { ...p.raid!, quantity: 10, availability: 'unavailable' } })
+    expect((await fetchAllProducts()).find((x) => x.id === p.id)?.raid).toMatchObject({ quantity: 10, availability: 'unavailable' })
+    await updateProduct(p.id, { raid: null })
+    expect((await fetchAllProducts()).find((x) => x.id === p.id)?.raid).toBeNull()
+  })
+
+  it('persists catalogue fields and retains them after another edit', async () => {
+    const p = await createProduct(product('00000000-0000-4000-8000-00000000c001', {
+      badges: ['Shiny', 'Lucky'], is_new: true, availability: 'reserved', inquiry_message: 'Please contact me first.',
+    }))
+    const saved = await updateProduct(p.id, { name: 'Updated listing' })
+    expect(saved).toMatchObject({ badges: ['Shiny', 'Lucky'], is_new: true, availability: 'reserved', inquiry_message: 'Please contact me first.' })
+    await expect(updateProduct(p.id, { badges: ['Shiny', 'shiny'] })).rejects.toThrow(/unique/)
+    expect((await fetchAllProducts()).find((item) => item.id === p.id)?.badges).toEqual(['Shiny', 'Lucky'])
+  })
+
+  it('bulk edits selected products in a single commit and rolls back invalid changes', async () => {
+    const original = await fetchAllProducts()
+    const selected = original.slice(0, 2).map((p) => p.id)
+    const count = fake.history.length
+    await bulkUpdateProducts(selected, { is_active: false, availability: 'reserved' })
+    expect(fake.history.length).toBe(count + 1)
+    const updated = await fetchAllProducts()
+    expect(updated.filter((p) => selected.includes(p.id)).every((p) => !p.is_active && p.availability === 'reserved')).toBe(true)
+    expect(updated.find((p) => p.id === original[2].id)?.is_active).toBe(original[2].is_active)
+    const head = fake.headSha()
+    await expect(bulkUpdateProducts([selected[0], 'missing'], { is_active: true })).rejects.toThrow()
+    expect(fake.headSha()).toBe(head)
+  })
+
+  it('duplicates as hidden with unique slugs and preserves catalogue data', async () => {
+    const original = (await fetchAllProducts())[0]
+    const first = await duplicateProduct(original.id)
+    const second = await duplicateProduct(original.id)
+    expect(first.id).not.toBe(original.id)
+    expect(first.slug).not.toBe(second.slug)
+    expect(first).toMatchObject({ is_active: false, is_featured: false, category_id: original.category_id, images: original.images })
+    expect(second.is_active).toBe(false)
+    await deleteProduct(first.id)
+    expect((await fetchAllProducts()).find((p) => p.id === original.id)?.images).toEqual(original.images)
+  })
+
   it('creates a fixed-price product and an inquiry product', async () => {
     const cat = '00000000-0000-4000-8000-00000000c001'
     const a = await createProduct(product(cat))

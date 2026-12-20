@@ -1,7 +1,9 @@
+import { productCategoryIds } from '@/lib/product-categories'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { PagedProductGrid } from '@/components/ProductCard'
+import { CatalogueImage } from '@/components/CatalogueImage'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/misc'
 import { useCategories, usePublicProducts } from '@/hooks/queries'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -16,7 +18,7 @@ export function CategoryPage() {
   useDocumentTitle(category?.name, category?.description)
 
   const list = useMemo(
-    () => (category ? (products.data ?? []).filter((p) => p.category_id === category.id) : []),
+    () => (category ? (products.data ?? []).filter((p) => productCategoryIds(p).includes(category.id)) : []),
     [products.data, category],
   )
 
@@ -42,11 +44,11 @@ export function CategoryPage() {
         <span className="text-foreground">{category?.name ?? '…'}</span>
       </nav>
 
-      <header className="relative mb-8 overflow-hidden rounded-3xl bg-muted">
+      <header className="collection-art relative mb-8 overflow-hidden rounded-3xl border" data-collection={category?.slug}>
         {category?.image_url && (
-          <img src={category.image_url} alt="" className="absolute inset-0 size-full object-cover" />
+          <CatalogueImage src={category.image_url} alt="" className="absolute inset-0 size-full object-cover" />
         )}
-        <div className="absolute inset-0 bg-linear-to-r from-black/75 to-black/20" />
+        <div className="absolute inset-0 bg-linear-to-r from-black/75 to-black/15" />
         <div className="relative px-6 py-12 text-white sm:px-10 sm:py-16">
           {category ? (
             <>

@@ -106,7 +106,7 @@ export function MenuPage() {
       <div className="space-y-6">
         <Card className="space-y-4 p-4 sm:p-5">
           <h2 className="text-lg font-bold">What the header shows</h2>
-          <SwitchField id="h-logo" label="Show the logo" description="The logo from Site settings, or a shopping-bag icon." checked={draft.show_logo} onCheckedChange={(c) => set({ show_logo: c })} />
+          <SwitchField id="h-logo" label="Show the logo" description="The logo from Site settings, or the default compass icon." checked={draft.show_logo} onCheckedChange={(c) => set({ show_logo: c })} />
           <SwitchField id="h-name" label="Show the store name" description="The name from Site settings." checked={draft.show_name} onCheckedChange={(c) => set({ show_name: c })} />
           <SwitchField id="h-search" label="Show the search box" checked={draft.show_search} onCheckedChange={(c) => set({ show_search: c })} />
           <SwitchField id="h-theme" label="Show the light / dark switch" checked={draft.show_theme_toggle} onCheckedChange={(c) => set({ show_theme_toggle: c })} />

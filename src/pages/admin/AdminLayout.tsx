@@ -5,6 +5,7 @@ import {
   FileText,
   FolderTree,
   GitBranch,
+  HardDrive,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -14,7 +15,7 @@ import {
   PanelTop,
   ShoppingCart,
   Settings,
-  ShoppingBag,
+  Compass,
   Type,
   Wallet,
   X,
@@ -50,6 +51,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { to: adminPath('payments'), label: 'Payment methods', icon: Wallet },
   { to: adminPath('texts'), label: 'Texts', icon: Type },
   { to: adminPath('settings'), label: 'Site settings', icon: Settings },
+  { to: adminPath('backup'), label: 'Backup and restore', icon: HardDrive },
 ]
 
 export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -59,10 +61,10 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const items = ADMIN_NAV
 
   return (
-    <div className="flex h-full flex-col gap-4 p-4">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
       <div className="flex items-center gap-2.5 px-2 pt-1">
-        <span className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-pink-500 text-white">
-          <ShoppingBag className="size-5" />
+        <span className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/15 text-primary">
+          <Compass className="size-5" />
         </span>
         <div className="min-w-0">
           <p className="truncate font-extrabold leading-tight">{siteName}</p>

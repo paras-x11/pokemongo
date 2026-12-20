@@ -177,7 +177,7 @@ export function createFakeGitHub(options = {}) {
       const exact = files.get(filePath)
       if (exact) {
         const bytes = blobs.get(exact)
-        if ((headers.Accept ?? headers.accept ?? '').includes('raw')) return text(200, dec.decode(bytes), 'application/vnd.github.raw; charset=utf-8')
+        if ((headers.Accept ?? headers.accept ?? '').includes('raw')) return new Response(bytes, { status: 200, headers: { 'content-type': 'application/vnd.github.raw' } })
         return json(200, { name: filePath.split('/').pop(), path: filePath, type: 'file', encoding: 'base64', content: Buffer.from(bytes).toString('base64') })
       }
       const prefix = `${filePath}/`

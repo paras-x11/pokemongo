@@ -1,3 +1,4 @@
+import { productCategoryIds } from '@/lib/product-categories'
 import { useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -31,7 +32,7 @@ export function CategoriesPage() {
 
   const counts = useMemo(() => {
     const m = new Map<string, number>()
-    products.data?.forEach((p) => m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1))
+    products.data?.forEach((p) => productCategoryIds(p).forEach((id) => m.set(id, (m.get(id) ?? 0) + 1)))
     return m
   }, [products.data])
 
@@ -197,7 +198,7 @@ export function CategoriesPage() {
         description={
           toDelete && (counts.get(toDelete.id) ?? 0) > 0
             ? 'This category still has products. Move or delete them first, otherwise deleting will fail.'
-            : `${refNote ? `This also removes: ${refNote}. ` : ''}You can get it back from the commit history on GitHub.`
+            : `${refNote ? `This also removes: ${refNote}. ` : ''}You can recover it from a saved catalogue backup.`
         }
         onConfirm={() => void confirmDelete()}
         busy={deleting}

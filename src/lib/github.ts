@@ -79,6 +79,7 @@ interface RequestOptions {
   body?: unknown
   token?: string
   accept?: string
+  binary?: boolean
   /** For the final branch update: a 422 means "someone else committed first". */
   conflictOn422?: boolean
 }
@@ -111,6 +112,7 @@ export async function gh<T = unknown>(path: string, options: RequestOptions = {}
 
   if (res.ok) {
     if (res.status === 204) return undefined as T
+    if (options.binary) return (await res.arrayBuffer()) as T
     const type = res.headers.get('content-type') ?? ''
     return (type.includes('json') && !options.accept?.includes('raw') ? await res.json() : await res.text()) as T
   }
@@ -204,6 +206,21 @@ export async function readStoreAt(ref?: string): Promise<StoreData> {
   } catch {
     throw new ContentError([`${STORE_FILE} in the repository is not valid JSON. Fix it on github.com, then try again.`])
   }
+}
+
+/** Read an uploaded photo through the same trusted API as catalogue data. */
+export async function readStoredPhoto(path: string): Promise<Uint8Array<ArrayBuffer>> {
+  if (!isMediaRef(path)) throw new ContentError(['Invalid stored photo address.'])
+  if (import.meta.env.DEV && localMode) {
+    const response = await fetch(storedToRaw(path), { cache: 'no-store', signal: timeoutSignal(TIMEOUT_MS) })
+    if (!response.ok) throw new Error('Could not read photo ' + path + '.')
+    return new Uint8Array(await response.arrayBuffer())
+  }
+  const { repo } = requireSession()
+  const bytes = await gh<ArrayBuffer>('/repos/' + repo.owner + '/' + repo.name + '/contents/public/' + path + '?ref=' + encodeURIComponent(repo.branch), {
+    accept: 'application/vnd.github.raw+json', binary: true,
+  })
+  return new Uint8Array(bytes)
 }
 
 /** Photo file names that currently exist in the repository. */
@@ -392,8 +409,27 @@ async function attemptCommit(message: string, mutate: (draft: StoreData) => void
   // Photos that nothing uses any more get deleted in the same commit (only if they exist).
   const stillUsed = new Set(collectImageRefs(next))
   const wasUsed = collectImageRefs(before).filter((r) => isMediaRef(r) && !stillUsed.has(r))
-  const existing = wasUsed.length > 0 ? await listMedia(headSha) : new Set<string>()
-  const removed = [...new Set(wasUsed)].filter((r) => existing.has(r.slice('media/'.length)))
+  const newPaths = new Set(newFiles.map((f) => f.path))
+  const existingRefs = [...stillUsed].filter((ref) => isMediaRef(ref) && !newPaths.has('public/' + ref))
+  const existing = existingRefs.length || wasUsed.length ? await listMedia(headSha) : new Set<string>()
+  // A large directory listing can omit files. Confirm absent names individually before rejecting or removing.
+  async function photoExists(ref: string): Promise<boolean> {
+    const name = ref.slice('media/'.length)
+    if (existing.has(name)) return true
+    try {
+      await gh(base + '/contents/public/' + ref + '?ref=' + encodeURIComponent(headSha))
+      existing.add(name)
+      return true
+    } catch (e) {
+      if (e instanceof GitHubError && e.code === 'not-found') return false
+      throw e
+    }
+  }
+  for (const ref of existingRefs) {
+    if (!await photoExists(ref)) throw new ContentError(['Referenced photo is missing: ' + ref])
+  }
+  const removed: string[] = []
+  for (const ref of new Set(wasUsed)) if (await photoExists(ref)) removed.push(ref)
 
   const changed = serialize(next) !== serialize(before) || newFiles.length > 0 || removed.length > 0
   if (!changed) return { store: next, commitSha: headSha, commitUrl: '', changed: false }

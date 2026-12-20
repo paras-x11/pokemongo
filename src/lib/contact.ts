@@ -1,5 +1,6 @@
-import { productPriceLabel } from './format'
-import type { ContactLink, ContactPlatform, Product, SiteSettings } from './types'
+import { productPriceLabel } from './format.ts'
+import { raidQuantityLabel, RAID_TYPE_LABELS } from './raid.ts'
+import type { ContactLink, ContactPlatform, Product, SiteSettings } from './types.ts'
 
 export interface PlatformInfo {
   name: string
@@ -284,7 +285,7 @@ export function buildContactUrl(
 
 /** The text visitors send (or copy and paste) when asking about a product. */
 export function buildProductMessage(
-  product: Pick<Product, 'name' | 'price_type' | 'price'>,
+  product: Pick<Product, 'name' | 'price_type' | 'price' | 'raid' | 'inquiry_message'>,
   settings: Pick<SiteSettings, 'currency_code'> | null | undefined,
   url: string,
 ): string {
@@ -293,6 +294,8 @@ export function buildProductMessage(
     ? productPriceLabel(product, settings?.currency_code ?? 'INR')
     : 'price on request'
   const lines = [`Hi! I'm interested in "${product.name}" (${price}).`]
+  if (product.raid) lines.push(raidQuantityLabel(product.raid) + ' - ' + RAID_TYPE_LABELS[product.raid.type] + (product.raid.boss ? ' - ' + product.raid.boss : ''))
+  if (product.inquiry_message?.trim()) lines.push(product.inquiry_message.trim())
   if (url) lines.push(url)
   return lines.join('\n')
 }

@@ -46,9 +46,32 @@ export interface Category {
   updated_at: string
 }
 
+export const RAID_TYPES = ['any', 'legendary', 'mega', 'event'] as const
+export const RAID_AVAILABILITY = ['available', 'upcoming', 'unavailable'] as const
+
+export interface RaidInvite {
+  boss: string
+  type: (typeof RAID_TYPES)[number]
+  /** Null means a custom invite count to be agreed with the visitor. */
+  quantity: number | null
+  availability: (typeof RAID_AVAILABILITY)[number]
+  starts_on: string | null
+  ends_on: string | null
+}
+
+export const PRODUCT_AVAILABILITY = ['available', 'reserved', 'unavailable'] as const
+export type ProductAvailability = (typeof PRODUCT_AVAILABILITY)[number]
+
 export interface Product {
   id: string
   category_id: string
+  /** Additional category memberships; omitted in older catalogues. */
+  additional_category_ids?: string[]
+  raid?: RaidInvite | null
+  availability?: ProductAvailability
+  badges?: string[]
+  is_new?: boolean
+  inquiry_message?: string
   name: string
   slug: string
   description: string
@@ -231,6 +254,12 @@ export type CategoryInput = Pick<
 export type ProductInput = Pick<
   Product,
   | 'category_id'
+  | 'additional_category_ids'
+  | 'raid'
+  | 'availability'
+  | 'badges'
+  | 'is_new'
+  | 'inquiry_message'
   | 'name'
   | 'slug'
   | 'description'

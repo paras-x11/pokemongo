@@ -6,14 +6,16 @@
  *   2. the build (vite-plugins/store-plugin.ts), so a bad hand-edit fails the deploy with a clear message
  *   3. tests and `npm run doctor`
  */
-import { normalizeContactValue, validateContactValue } from './contact'
-import { collectBlockImages, validatePages } from './blocks'
-import { validateFooter, validateHeader, validateShop } from './layout-rules'
-import { validateLabels } from './labels'
-import type { TargetIds } from './links'
-import { paymentLink } from './payments'
-import { SLUG_PATTERN } from './slug'
-import { CONTACT_PLATFORMS, PAYMENT_KINDS, type StoreData } from './types'
+import { normalizeContactValue, validateContactValue } from './contact.ts'
+import { collectBlockImages, validatePages } from './blocks.ts'
+import { validateFooter, validateHeader, validateShop } from './layout-rules.ts'
+import { validateLabels } from './labels.ts'
+import type { TargetIds } from './links.ts'
+import { paymentLink } from './payments.ts'
+import { validateRaid } from './raid.ts'
+import { validateCatalogueFields } from './catalogue.ts'
+import { SLUG_PATTERN } from './slug.ts'
+import { CONTACT_PLATFORMS, PAYMENT_KINDS, type StoreData } from './types.ts'
 
 /** Where the store data lives in the repository. */
 export const STORE_FILE = 'public/content/store.json'
@@ -129,6 +131,21 @@ export function validateStore(input: unknown): string[] {
     else if (productIds.has(raw.id)) bad(`${who}: id is used twice.`)
     else productIds.add(raw.id)
     if (!isString(raw.category_id) || !categoryIds.has(raw.category_id)) bad(`${who}: its category does not exist.`)
+    if (raw.additional_category_ids !== undefined) {
+      if (!Array.isArray(raw.additional_category_ids)) bad(`${who}: additional categories must be a list.`)
+      else {
+        const seen = new Set([raw.category_id])
+        for (const id of raw.additional_category_ids) {
+          if (!isString(id) || !categoryIds.has(id)) bad(`${who}: an additional category does not exist.`)
+          else if (seen.has(id)) bad(`${who}: category is assigned twice.`)
+          seen.add(id)
+        }
+      }
+    }
+    const catalogueProblem = validateCatalogueFields(raw)
+    if (catalogueProblem) bad(`${who}: ${catalogueProblem}`)
+    const raidProblem = validateRaid(raw.raid)
+    if (raidProblem) bad(`${who}: ${raidProblem}`)
     if (!name.trim() || name.length > 120) bad(`${who}: name must be 1 to 120 characters.`)
     if (!isString(raw.slug) || !SLUG_PATTERN.test(raw.slug)) bad(`${who}: slug must be lowercase letters, numbers and dashes.`)
     else if (productSlugs.has(raw.slug)) bad(`${who}: ${SLUG_USED_MESSAGE}`)

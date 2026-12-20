@@ -1,4 +1,4 @@
-import { PAYMENT_KINDS, type PaymentKind, type PaymentMethod } from './types'
+import { PAYMENT_KINDS, type PaymentKind, type PaymentMethod } from './types.ts'
 
 /**
  * Payment methods are for showing only. Visitors never pay on the website: they chat with the

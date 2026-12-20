@@ -1,3 +1,6 @@
+import { productCategoryIds } from './product-categories.ts'
+import { RAID_TYPE_LABELS, raidQuantityLabel } from './raid.ts'
+import { catalogueStatus, productBadges, type CatalogueStatus } from './catalogue.ts'
 import type { Category, Product } from './types'
 
 function normalize(s: string): string {
@@ -13,14 +16,18 @@ function normalize(s: string): string {
  */
 export function filterProducts(
   products: Product[],
-  { q = '', categoryId, categories = [] }: { q?: string; categoryId?: string | null; categories?: Pick<Category, 'id' | 'name'>[] },
+  { q = '', categoryId, categories = [], availability, badge }: { q?: string; categoryId?: string | null; categories?: Pick<Category, 'id' | 'name'>[]; availability?: CatalogueStatus | ''; badge?: string },
 ): Product[] {
   const words = normalize(q).split(/\s+/).filter(Boolean)
   const categoryName = new Map(categories.map((c) => [c.id, c.name]))
   return products.filter((p) => {
-    if (categoryId && p.category_id !== categoryId) return false
+    const memberships = productCategoryIds(p)
+    if (categoryId && !memberships.includes(categoryId)) return false
+    if (availability && catalogueStatus(p) !== availability) return false
+    if (badge && !productBadges(p).some((value) => normalize(value) === normalize(badge))) return false
     if (words.length === 0) return true
-    const hay = normalize(`${p.name} ${p.description} ${categoryName.get(p.category_id) ?? ''}`)
+    const raidText = p.raid ? [p.raid.boss, RAID_TYPE_LABELS[p.raid.type], raidQuantityLabel(p.raid)].join(' ') : ''
+    const hay = normalize(`${p.name} ${p.description} ${raidText} ${productBadges(p).join(' ')} ${memberships.map((id) => categoryName.get(id) ?? '').join(' ')}`)
     return words.every((w) => hay.includes(w))
   })
 }

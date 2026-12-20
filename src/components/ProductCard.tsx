@@ -1,12 +1,16 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { ImageOff, MessageCircle, ShoppingBag, Sparkles } from 'lucide-react'
-import { useLabels, useShopConfig, useSiteSettings } from '@/hooks/queries'
+import { useCategories, useLabels, useShopConfig, useSiteSettings } from '@/hooks/queries'
 import { formatPrice } from '@/lib/format'
+import { raidQuantityLabel } from '@/lib/raid'
+import { catalogueStatus, CATALOGUE_STATUS_LABELS, productBadges } from '@/lib/catalogue'
 import { useLoadMore } from '@/lib/paging'
+import { productCategoryIds } from '@/lib/product-categories'
 import type { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useContactDialog } from './ContactDialog'
+import { CatalogueImage } from './CatalogueImage'
 import { Button } from './ui/button'
 import { Badge, Skeleton } from './ui/misc'
 
@@ -23,6 +27,13 @@ export function ProductActionButton({
   const { openContact } = useContactDialog()
   const t = useLabels()
   const isStatic = product.price_type === 'static' && product.price !== null
+  const status = catalogueStatus(product)
+  if (status === 'unavailable' || status === 'reserved') return <Button size={size} className={className} disabled>{CATALOGUE_STATUS_LABELS[status]}</Button>
+  if (product.raid) return (
+    <Button size={size} className={className} onClick={() => openContact(product)} aria-label={`Inquire about ${product.name}`}>
+      <MessageCircle /> {t('product.inquire')}
+    </Button>
+  )
   return (
     <Button
       size={size}
@@ -33,6 +44,18 @@ export function ProductActionButton({
       {isStatic ? <ShoppingBag /> : <MessageCircle />}
       {isStatic ? t('product.buy') : t('product.inquire')}
     </Button>
+  )
+}
+
+export function CatalogueBadges({ product }: { product: Pick<Product, 'availability' | 'raid' | 'badges' | 'is_new'> }) {
+  const status = catalogueStatus(product)
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Badge variant={status === 'available' ? 'success' : status === 'upcoming' ? 'secondary' : 'warning'}>{CATALOGUE_STATUS_LABELS[status]}</Badge>
+      {productBadges(product).map((badge) => (
+        <Badge key={badge} className={cn('max-w-full whitespace-normal [overflow-wrap:anywhere]', /shiny|legendary/i.test(badge) && 'shiny-label', /background/i.test(badge) && 'background-label')} variant={badge === 'New Arrival' ? 'solid' : 'secondary'}>{badge}</Badge>
+      ))}
+    </div>
   )
 }
 
@@ -50,26 +73,29 @@ export function ProductCard({
   const currency = settings?.currency_code ?? 'INR'
   const isStatic = product.price_type === 'static' && product.price !== null
   const image = product.images[0]
+  const { data: categories } = useCategories()
+  const shiny = productBadges(product).some((badge) => /\bshiny\b/i.test(badge)) || (categories ?? []).some((c) => productCategoryIds(product).includes(c.id) && /\bshiny\b/i.test(c.name))
 
   return (
     <article
       style={style}
+      data-shiny={shiny}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10',
+        'product-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-xl',
         className,
       )}
     >
       <Link to={`/p/${product.slug}`} className="block" aria-label={product.name}>
-        <div className="relative aspect-square overflow-hidden bg-muted">
+        <div className="product-media relative aspect-square overflow-hidden border-b bg-muted">
           {image ? (
-            <img
+            <CatalogueImage
               src={image}
               alt={product.name}
               loading="lazy"
               decoding="async"
               width={600}
               height={600}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="size-full object-contain transition-transform duration-500 group-hover:scale-[1.025]"
             />
           ) : (
             <div className="grid size-full place-items-center text-muted-foreground">
@@ -77,19 +103,21 @@ export function ProductCard({
             </div>
           )}
           {product.is_featured && (
-            <Badge variant="solid" className="absolute left-3 top-3 shadow">
+            <Badge variant="solid" className="absolute left-2 top-2 shadow sm:left-3 sm:top-3">
               <Sparkles className="size-3" /> {t('product.featured_badge')}
             </Badge>
           )}
         </div>
       </Link>
 
-      {/* Container query: narrow cards (2 columns on phones) stack the price above a full-width button. */}
+      {/* Price and inquiry remain vertically aligned even on narrow cards. */}
       <div className="@container flex flex-1 flex-col gap-3 p-3 sm:p-4">
-        <Link to={`/p/${product.slug}`} className="line-clamp-2 font-semibold leading-snug hover:text-primary">
+        <Link to={`/p/${product.slug}`} className="line-clamp-2 min-h-10 font-bold leading-snug hover:text-primary">
           {product.name}
         </Link>
-        <div className="mt-auto flex flex-col gap-2 @[15rem]:flex-row @[15rem]:items-center @[15rem]:justify-between">
+        <CatalogueBadges product={product} />
+        {product.raid && <p className="text-xs text-muted-foreground">{raidQuantityLabel(product.raid)}</p>}
+        <div className="mt-auto flex flex-col gap-2 border-t pt-3">
           {isStatic ? (
             <span className="text-lg font-extrabold tracking-tight">{formatPrice(product.price, currency)}</span>
           ) : (
@@ -97,7 +125,7 @@ export function ProductCard({
               {t('product.price_on_request')}
             </Badge>
           )}
-          <ProductActionButton product={product} className="w-full @[15rem]:w-auto" />
+          <ProductActionButton product={product} className="min-h-10 w-full" />
         </div>
       </div>
     </article>

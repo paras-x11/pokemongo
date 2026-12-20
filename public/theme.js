@@ -1,8 +1,8 @@
-// Sets light/dark mode before the page paints, so there is no flash.
-// This is a separate file (not inline in index.html) because the site's security policy
-// only allows scripts that come from the site itself.
+// Start in the catalogue's dark theme and keep the visitor's explicit choice.
+var selectedTheme = 'dark'
 try {
-  var saved = localStorage.getItem('theme')
-  var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
-  if (dark) document.documentElement.classList.add('dark')
+  if (localStorage.getItem('theme') === 'light') selectedTheme = 'light'
 } catch (e) {}
+document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
+var themeMeta = document.querySelector('meta[name="theme-color"]')
+if (themeMeta) themeMeta.setAttribute('content', selectedTheme === 'dark' ? '#0b1321' : '#f5f8fa')

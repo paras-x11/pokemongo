@@ -1,11 +1,12 @@
+import { productCategoryIds } from '../src/lib/product-categories.ts'
 /**
  * The public addresses of the site, worked out from store.json at build time.
  * Each one gets its own HTML file with its own title, description and preview photo, so a shared
  * link (WhatsApp, Instagram, Facebook) shows the right product, and search engines can read it.
  * Hidden things are left out. The admin address is never listed.
  */
-import { isMediaRef } from '../src/lib/content-rules'
-import type { StoreData } from '../src/lib/types'
+import { isMediaRef } from '../src/lib/content-rules.ts'
+import type { StoreData } from '../src/lib/types.ts'
 
 export interface RouteMeta {
   /** Path without the site base and without slashes at the ends. "" is the home page. */
@@ -39,7 +40,7 @@ export function listRoutes(store: StoreData): RouteMeta[] {
     routes.push({ path: `c/${c.slug}`, title: withSite(c.name), description: clip(c.description || tagline), image: c.image_url || fallbackImage })
   }
   for (const p of store.products) {
-    if (!p.is_active || !activeCategoryIds.has(p.category_id)) continue
+    if (!p.is_active || !productCategoryIds(p).some((id) => activeCategoryIds.has(id))) continue
     routes.push({ path: `p/${p.slug}`, title: withSite(p.name), description: clip(p.description || tagline), image: p.images[0] || fallbackImage })
   }
   for (const pg of store.pages ?? []) {

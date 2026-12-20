@@ -60,6 +60,7 @@ describe('custom admin address (VITE_ADMIN_PATH=prs-test-9)', () => {
       '/prs-test-9/payments',
       '/prs-test-9/texts',
       '/prs-test-9/settings',
+      '/prs-test-9/backup',
     ])
   })
 

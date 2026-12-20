@@ -1,5 +1,7 @@
 import { z } from 'zod'
-import { CONTACT_PLATFORMS, PAYMENT_KINDS } from './types'
+import { CONTACT_PLATFORMS, PAYMENT_KINDS, RAID_TYPES, RAID_AVAILABILITY, PRODUCT_AVAILABILITY } from './types'
+import { validateRaid } from './raid'
+import { validateProductBadges } from './catalogue'
 import { SLUG_PATTERN } from './slug'
 import { normalizeContactValue, validateContactValue } from './contact'
 import { paymentLink } from './payments'
@@ -31,9 +33,28 @@ export type CategoryFormValues = z.infer<typeof categoryFormSchema>
 
 // ---------------------------------------------------------------- product form
 
+const raidFormSchema = z.object({
+  boss: z.string().trim().max(120),
+  type: z.enum(RAID_TYPES),
+  quantity: z.string().trim(),
+  availability: z.enum(RAID_AVAILABILITY),
+  starts_on: z.string(),
+  ends_on: z.string(),
+})
+
+function toRaidInput(raid: z.infer<typeof raidFormSchema>) {
+  return { ...raid, quantity: raid.quantity ? Number(raid.quantity) : null, starts_on: raid.starts_on || null, ends_on: raid.ends_on || null }
+}
+
 export const productFormSchema = z
   .object({
     category_id: z.string().min(1, 'Choose a category.'),
+    additional_category_ids: z.array(z.string().min(1)).optional(),
+    raid: raidFormSchema.nullable().optional(),
+    availability: z.enum(PRODUCT_AVAILABILITY).optional(),
+    badges: z.string().optional(),
+    is_new: z.boolean().optional(),
+    inquiry_message: z.string().trim().max(500).optional(),
     name: z.string().trim().min(1, 'Enter a name.').max(120, 'Keep the name under 120 characters.'),
     slug: slugField,
     description: z.string().trim().max(5000, 'Keep the description under 5000 characters.'),
@@ -45,6 +66,15 @@ export const productFormSchema = z
     sort_order: sortOrderField,
   })
   .superRefine((v, ctx) => {
+    const badgeProblem = validateProductBadges(parseBadges(v.badges))
+    if (badgeProblem) ctx.addIssue({ code: 'custom', path: ['badges'], message: badgeProblem })
+    if (v.raid) {
+      const problem = validateRaid(toRaidInput(v.raid))
+      if (problem) {
+        const field = problem.includes('start date') && !problem.startsWith('The end') ? 'starts_on' : problem.includes('end date') ? 'ends_on' : 'quantity'
+        ctx.addIssue({ code: 'custom', path: ['raid', field], message: problem })
+      }
+    }
     if (v.price_type !== 'static') return
     const n = Number(v.price)
     if (v.price === '' || !Number.isFinite(n) || n <= 0) {
@@ -56,10 +86,20 @@ export const productFormSchema = z
 
 export type ProductFormValues = z.infer<typeof productFormSchema>
 
+export function parseBadges(value = ''): string[] {
+  return value.split('\n').map((badge) => badge.trim()).filter(Boolean)
+}
+
 /** Convert validated form values into the database shape. Inquiry products never store a price. */
 export function toProductInput(v: ProductFormValues) {
   return {
     category_id: v.category_id,
+    raid: v.raid ? toRaidInput(v.raid) : null,
+    availability: v.raid ? 'available' as const : v.availability ?? 'available' as const,
+    badges: parseBadges(v.badges),
+    is_new: v.is_new ?? false,
+    inquiry_message: v.inquiry_message ?? '',
+    additional_category_ids: [...new Set(v.additional_category_ids ?? [])].filter((id) => id !== v.category_id),
     name: v.name.trim(),
     slug: v.slug.trim(),
     description: v.description.trim(),

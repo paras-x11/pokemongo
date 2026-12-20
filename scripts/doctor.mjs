@@ -183,7 +183,8 @@ export async function runDoctor({
     })
   } else {
     store = check.store
-    const active = store.products.filter((p) => p.is_active).length
+    const activeCategories = new Set(store.categories.filter((c) => c.is_active).map((c) => c.id))
+    const active = store.products.filter((p) => p.is_active && [p.category_id, ...(p.additional_category_ids ?? [])].some((id) => activeCategories.has(id))).length
     r.add('pass', `Store data is valid: ${store.products.length} product(s) (${active} visible), ${store.categories.length} categor${store.categories.length === 1 ? 'y' : 'ies'}, ${store.contacts.length} contact link(s)`)
     const name = store.settings.site_name.trim()
     if (name === 'My Store') r.add('info', 'The store name is still the starting name "My Store". Change it in the admin panel: Site settings > Site name.')

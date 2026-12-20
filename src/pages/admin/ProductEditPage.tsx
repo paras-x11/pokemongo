@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, FolderTree } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,8 @@ import { ProductForm } from './ProductForm'
 export function ProductEditPage() {
   const { id } = useParams()
   const isNew = !id
+  const [params] = useSearchParams()
+  const newRaid = isNew && params.get('kind') === 'raid'
   const navigate = useNavigate()
   const products = useAllProducts()
   const categories = useAllCategories()
@@ -26,6 +28,7 @@ export function ProductEditPage() {
   const [saving, setSaving] = useState(false)
   // Photos picked in this form. They are saved with the product, or thrown away if it is cancelled.
   const uploaded = useRef(new Set<string>())
+  useEffect(() => () => discardPending([...uploaded.current]), [])
 
   const product = isNew ? null : products.data?.find((p) => p.id === id)
   useDocumentTitle(isNew ? 'New product' : product ? `Edit ${product.name}` : 'Edit product')
@@ -63,7 +66,7 @@ export function ProductEditPage() {
 
   const header = (
     <AdminPageHeader
-      title={isNew ? 'New product' : 'Edit product'}
+      title={newRaid ? 'New raid invite' : isNew ? 'New product' : 'Edit product'}
       actions={
         <Button asChild variant="ghost">
           <Link to={adminPath('products')}>
@@ -134,6 +137,7 @@ export function ProductEditPage() {
       <ProductForm
         key={product?.id ?? 'new'}
         initial={product}
+        newRaid={newRaid}
         categories={categories.data ?? []}
         currency={settings?.currency_code ?? 'INR'}
         submitting={saving}

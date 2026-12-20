@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { Button } from './ui/button'
 
@@ -8,28 +8,16 @@ function currentTheme(): Theme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 }
 
-/** Light/dark switch. Saves the choice; until then follows the system setting. */
+/** Light/dark switch. Dark is the initial catalogue theme; saves the visitor choice. */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() =>
     typeof document === 'undefined' ? 'light' : currentTheme(),
   )
 
-  useEffect(() => {
-    // Follow system changes only while the visitor hasn't picked a theme.
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
-    if (!mq) return
-    const onChange = (e: MediaQueryListEvent) => {
-      if (localStorage.getItem('theme')) return
-      document.documentElement.classList.toggle('dark', e.matches)
-      setTheme(e.matches ? 'dark' : 'light')
-    }
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
   function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
     document.documentElement.classList.toggle('dark', next === 'dark')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0b1321' : '#f5f8fa')
     try {
       localStorage.setItem('theme', next)
     } catch {

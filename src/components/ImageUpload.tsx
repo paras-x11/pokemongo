@@ -1,10 +1,11 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { friendlyError } from '@/lib/errors'
 import { ACCEPTED_IMAGE_TYPES, compressImage } from '@/lib/image'
 import { moveItem } from '@/lib/list'
 import { discardPending, registerPending } from '@/lib/pending-images'
+import { beginImageUpload } from '@/lib/image-upload-jobs'
 import { cn, formatBytes } from '@/lib/utils'
 import { Button } from './ui/button'
 import { Spinner } from './ui/misc'
@@ -15,17 +16,27 @@ const ACCEPT = ACCEPTED_IMAGE_TYPES.join(',')
  * Shrink one photo and keep it in the browser. It is saved to GitHub together with the rest of
  * the form when you press Save. Returns a temporary address to show it, or null if it failed.
  */
-async function processFile(file: File): Promise<string | null> {
+async function processFile(file: File, isCurrent: () => boolean): Promise<string | null> {
   try {
     const compressed = await compressImage(file)
+    if (!isCurrent()) return null
     toast.success(`Photo ready: ${file.name}`, {
       description: `${formatBytes(file.size)} → ${formatBytes(compressed.size)} after compression. It is saved when you press Save.`,
     })
     return registerPending(compressed)
   } catch (e) {
-    toast.error(`Could not use ${file.name}`, { description: friendlyError(e) })
+    if (isCurrent()) toast.error(`Could not use ${file.name}`, { description: friendlyError(e) })
     return null
   }
+}
+
+function useMountedRef() {
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  return mounted
 }
 
 /** Single image picker (category image, logo, banner). */
@@ -44,18 +55,31 @@ export function ImageUpload({
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const running = useRef(false)
+  const mounted = useMountedRef()
+  const latestValue = useRef(value)
+  latestValue.current = value
+  const latestOnChange = useRef(onChange)
+  latestOnChange.current = onChange
 
   async function onFiles(files: FileList | null) {
     const file = files?.[0]
-    if (!file) return
+    if (!file || running.current) return
+    running.current = true
     setBusy(true)
-    const url = await processFile(file)
-    setBusy(false)
-    if (url) {
-      discardPending([value]) // a photo that was only picked, never saved, is not needed any more
-      onChange(url)
+    const finish = beginImageUpload()
+    try {
+      const url = await processFile(file, () => mounted.current)
+      if (url && mounted.current) {
+        discardPending([latestValue.current])
+        latestOnChange.current(url)
+      } else if (url) discardPending([url])
+    } finally {
+      running.current = false
+      if (mounted.current) setBusy(false)
+      if (input.current) input.current.value = ''
+      finish()
     }
-    if (input.current) input.current.value = ''
   }
 
   return (
@@ -100,6 +124,7 @@ export function ImageUpload({
         id={id}
         type="file"
         accept={ACCEPT}
+        disabled={busy}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => void onFiles(e.target.files)}
@@ -123,25 +148,41 @@ export function MultiImageUpload({
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [busyCount, setBusyCount] = useState(0)
+  const running = useRef(false)
+  const mounted = useMountedRef()
+  const latestOnChange = useRef(onChange)
+  latestOnChange.current = onChange
   // Keep the latest list for photos that finish one after another.
   const latest = useRef(value)
   latest.current = value
 
   async function onFiles(files: FileList | null) {
-    if (!files || files.length === 0) return
+    if (!files || files.length === 0 || running.current) return
     const room = max - latest.current.length
     const list = Array.from(files).slice(0, Math.max(0, room))
-    if (files.length > room) toast.warning(`Only ${max} images are allowed per product.`)
-    setBusyCount((c) => c + list.length)
-    for (const file of list) {
-      const url = await processFile(file)
-      setBusyCount((c) => c - 1)
-      if (url) {
-        latest.current = [...latest.current, url]
-        onChange(latest.current)
+    if (files.length > room) toast.warning('Only ' + max + ' images are allowed per product.')
+    if (!list.length) return
+    running.current = true
+    setBusyCount(list.length)
+    const finish = beginImageUpload()
+    try {
+      for (const file of list) {
+        if (!mounted.current) break
+        const url = await processFile(file, () => mounted.current)
+        if (mounted.current) {
+          if (url) {
+            latest.current = [...latest.current, url]
+            latestOnChange.current(latest.current)
+          }
+          setBusyCount((c) => c - 1)
+        } else if (url) discardPending([url])
       }
+    } finally {
+      running.current = false
+      if (mounted.current) setBusyCount(0)
+      if (input.current) input.current.value = ''
+      finish()
     }
-    if (input.current) input.current.value = ''
   }
 
   return (
@@ -189,6 +230,7 @@ export function MultiImageUpload({
           <li>
             <button
               type="button"
+              disabled={busyCount > 0}
               onClick={() => input.current?.click()}
               className="grid aspect-square w-full cursor-pointer place-items-center rounded-xl border-2 border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             >
@@ -205,6 +247,7 @@ export function MultiImageUpload({
         type="file"
         accept={ACCEPT}
         multiple
+        disabled={busyCount > 0}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => void onFiles(e.target.files)}

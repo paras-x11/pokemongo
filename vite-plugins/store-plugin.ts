@@ -10,11 +10,11 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { resolveAdminSegment } from '../src/lib/admin-segment'
-import { MEDIA_DIR, STORE_FILE, collectImageRefs, isMediaRef, validateStore } from '../src/lib/content-rules'
-import type { StoreData } from '../src/lib/types'
-import { injectMeta } from './inject-meta'
-import { absoluteImage, buildSitemap, listRoutes } from './routes'
+import { resolveAdminSegment } from '../src/lib/admin-segment.ts'
+import { MEDIA_DIR, STORE_FILE, collectImageRefs, isMediaRef, validateStore } from '../src/lib/content-rules.ts'
+import type { StoreData } from '../src/lib/types.ts'
+import { injectMeta } from './inject-meta.ts'
+import { absoluteImage, buildSitemap, listRoutes } from './routes.ts'
 
 /**
  * What the browser may load. Scripts only from the site itself, and the page may only talk to
