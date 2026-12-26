@@ -139,11 +139,12 @@
       "id": "2a8d4abd-b324-4bd3-985d-c0f90cd7a9f5",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
       "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+        "9ffcc77d-4553-4665-b0b9-21c14f274b95"
       ],
       "name": "San Francisco Rayquaza",
       "slug": "sf-rayquaza",
-      "description": "San Francisco / Golden Gate Bridge location background.",
+      "description": "This image shows Rayquaza featuring the special San Francisco Golden Gate Bridge Location Background.\n\nIn-Game Availability: Trainers could obtain this specific background from exclusive, limited-time Rayquaza raids in San Francisco during the August 2026 event, making it a rare collectible typically acquired today only through trading.",
       "images": [
         "media/f3e79ddb-6b1a-4a92-b341-8da89845ce96.webp"
       ],
@@ -153,11 +154,11 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:38:48.229Z",
+      "updated_at": "2026-12-26T18:31:27.133Z",
       "availability": "available",
       "badges": [
         "Legendary",
-        "Special Background"
+        "Special Event Background"
       ],
       "is_new": true,
       "inquiry_message": "",
@@ -165,193 +166,221 @@
     },
     {
       "id": "2f1b2e76-d29c-40c8-b840-0b3c486b80ee",
-      "category_id": "8f43b98a-84ad-478c-b57c-52863784546f",
-      "additional_category_ids": [],
-      "name": "Demo - Shiny Eevee",
-      "slug": "demo-shiny-eevee",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 4.99,
-      "is_active": false,
-      "is_featured": false,
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "additional_category_ids": [
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+      ],
+      "name": "Costume-Bg Cubone",
+      "slug": "costume-bg-cubone",
+      "description": "This is  Cubone wearing a crown made of cempasúchil (Mexican marigold) flowers. with the Día de Muertos 2026 Special Background in Pokémon GO.\n\n• Special Background: The Día de Muertos 2026 location/event card, featuring traditional papel picado–inspired floral artwork released exclusively during the Latin America and Caribbean Día de Muertos event in late October–early November 2026\n\nRarity & Trading. Because the background was region-locked to Mexico for a limited 10-day window and is no longer spawning in the wild, it is a rare collectible that can now only be acquired through trading",
+      "images": [
+        "media/20c01699-4b4c-461d-95a9-35c94d44c724.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:39:41.284Z",
+      "updated_at": "2026-12-26T18:31:49.885Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Shiny"
+        "Mexico",
+        "Special Event Background"
       ],
-      "is_new": true,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "is_new": false,
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "5d68dc15-ad37-4132-903d-1218383dece3",
-      "category_id": "9ffcc77d-4553-4665-b0b9-21c14f274b95",
-      "additional_category_ids": [],
-      "name": "Demo - Mewtwo",
-      "slug": "demo-legendary-mewtwo",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 14.99,
-      "is_active": false,
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "additional_category_ids": [
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+      ],
+      "name": "Hawlucha",
+      "slug": "hawlucha",
+      "description": "This is a Hawlucha with a Mexico City Location Background featuring Chapultepec Castle in Pokémon GO.",
+      "images": [
+        "media/9a103a55-c1f6-4058-9820-531db74c4b25.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:47:00.616Z",
+      "updated_at": "2026-12-26T18:32:14.834Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Legendary"
+        "Mexico",
+        "Special Event Background"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "c0e00270-fd77-4315-8525-82246fa2155b",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [],
-      "name": "Demo - Special Background Kyogre",
-      "slug": "demo-special-background-kyogre",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
+      "additional_category_ids": [
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+      ],
+      "name": "Duskull",
+      "slug": "duskull",
+      "description": "This is a Cempasúchil Crown Duskull with a Mexico City Location Background featuring the Angel of Independence (El Ángel de la Independencia) in Pokémon GO.\n\n• Event Exclusivity. It was available exclusively in Mexico City from October 31 to November 5, 2026, as part of the local Día de Muertos 2026 celebration\n\nRarity Rating — Very High.  this Duskull was restricted to a single avenue in one city for just 6 days. Because it is no longer obtainable in the wild or through research, it is significantly rarer than both the Día de Muertos Cubone and the Mexico City Hawlucha, making it a high-value collectible for trading",
+      "images": [
+        "media/87870b29-5e85-42e5-93e4-40440bfd0f63.webp"
+      ],
       "price_type": "inquiry",
       "price": null,
-      "is_active": false,
+      "is_active": true,
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:47:08.105Z",
+      "updated_at": "2026-12-26T18:34:13.456Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Special Background",
-        "Legendary"
+        "Mexico",
+        "Special Event Background"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "ab24e5bc-d3a6-4f0c-aa40-05ca277f371c",
-      "category_id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
-      "additional_category_ids": [],
-      "name": "Demo - Event Background Groudon",
-      "slug": "demo-event-background-groudon",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 19.99,
-      "is_active": false,
+      "category_id": "00000000-0000-4000-8000-00000000c001",
+      "additional_category_ids": [
+        "6828c267-216a-4647-8103-a6e39926180b"
+      ],
+      "name": "Shiny Stakataka",
+      "slug": "shiny-stakataka",
+      "description": "This is a Shiny Stakataka in Pokémon GO, recognizable by its golden-yellow brick coloration rather than the standard slate-gray stone look.",
+      "images": [
+        "media/8585d930-b578-43b2-98c2-6ea819ac79a5.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:47:16.262Z",
-      "availability": "reserved",
+      "updated_at": "2026-12-26T18:45:12.866Z",
+      "availability": "available",
       "badges": [
-        "Demo",
-        "Event Background",
-        "Legendary"
+        "Shiny",
+        "Legendary",
+        "Ultra Beast"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "7b812cb4-9717-4175-bfd0-4857ddcff4d4",
-      "category_id": "d95c7ead-9ffb-411d-9de7-320978537235",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
       "additional_category_ids": [],
-      "name": "Demo - Costume Pikachu",
-      "slug": "demo-costume-pikachu",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 6.99,
-      "is_active": false,
+      "name": "Shiny Giratina",
+      "slug": "shiny-giratina",
+      "description": "This is a Shiny Giratina (Origin Forme) in Pokémon GO, recognizable by its pale gold/cream body, teal-blue stripes, and six spectral tendrils with blue tips instead of the standard red-and-black palette",
+      "images": [
+        "media/a2d72833-2c7d-42d8-a2a2-b501660081cf.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:39:47.396Z",
+      "updated_at": "2026-12-26T18:44:38.501Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Costume"
+        "Shiny",
+        "Legendary",
+        "Origin Forme"
       ],
       "is_new": true,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "8a48cdaa-5e37-448f-9e37-d3c78cca5cc4",
-      "category_id": "6828c267-216a-4647-8103-a6e39926180b",
-      "additional_category_ids": [],
-      "name": "Demo - Nihilego",
-      "slug": "demo-ultra-beast-nihilego",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 9.99,
-      "is_active": false,
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "additional_category_ids": [
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+      ],
+      "name": "Zapdos Kanto BG",
+      "slug": "kanto-bg-zapdos",
+      "description": "it's the PokéPark KANTO Location Background—an exclusive, in-person cosmetic postcard tied to local raids at PokéPark KANTO in Tokyo, Japan. \n\nIt features the red-and-white PokéPark KANTO pavilion and entrance gate behind Zapdos, available exclusively from local raids at the park.",
+      "images": [
+        "media/b3089596-c6ad-4146-ad9e-f3637e415649.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:40:07.125Z",
-      "availability": "unavailable",
+      "updated_at": "2026-12-26T18:53:47.749Z",
+      "availability": "available",
       "badges": [
-        "Demo",
-        "Ultra Beast"
+        "Legendary",
+        "Special Background"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "65518d16-4adb-4c7a-8d4e-f179515f09ba",
-      "category_id": "47dc5431-b520-4ea9-8f6a-2aeed638041b",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
       "additional_category_ids": [],
-      "name": "Demo - Regional Tropius",
-      "slug": "demo-regional-tropius",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
+      "name": "Shiny Kyogre",
+      "slug": "shiny-kyogre",
+      "description": "That's a Shiny Kyogre (#0382) at 2,290 CP, the Hoenn Legendary Water-type Pokémon.",
+      "images": [
+        "media/9cee430b-4e38-4134-a9ec-daf611964b34.webp"
+      ],
       "price_type": "inquiry",
       "price": null,
-      "is_active": false,
+      "is_active": true,
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:40:08.138Z",
+      "updated_at": "2026-12-26T19:03:18.520Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Rare",
-        "Regional"
+        "Shiny",
+        "Legendary"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
       "id": "4f2c154a-74e1-429e-9424-db44557418d0",
-      "category_id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
-      "additional_category_ids": [],
-      "name": "Demo - Bulbasaur",
-      "slug": "demo-regular-bulbasaur",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 1.99,
-      "is_active": false,
+      "category_id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+      "additional_category_ids": [
+        "9ffcc77d-4553-4665-b0b9-21c14f274b95"
+      ],
+      "name": "BG Kyurem",
+      "slug": "bg-kyurem",
+      "description": "That's a Kyurem (#0646) at 2,525 CP with the Black Special Background from Pokémon GO Tour: Unova.",
+      "images": [
+        "media/f14be3ca-70b5-4f3b-9d02-087677154908.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:40:09.087Z",
+      "updated_at": "2026-12-26T19:11:48.717Z",
       "availability": "available",
       "badges": [
-        "Demo"
+        "Legendary",
+        "Event Background"
       ],
       "is_new": false,
       "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
@@ -359,33 +388,32 @@
     },
     {
       "id": "4a5a5e2b-f618-42f4-9a7f-4d52a7ec9cc2",
-      "category_id": "0db9d80b-827c-4f0e-8c6e-995b5cc61197",
-      "additional_category_ids": [],
-      "name": "Demo - 1 Raid Invite",
-      "slug": "demo-one-raid-invite",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
+      "additional_category_ids": [
+        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
+      ],
+      "name": "Deerking",
+      "slug": "deerling",
+      "description": "•  That's a Spring Form Deerling (#0585) at 460 CP featuring the Daan Forest Park (Taipei Floral Picnic) Location Background\n\n• Event Exclusivity (High Rarity): This Location Background was available exclusively during the local Taipei Floral Picnic 2026 event (March 28 – April 6, 2026) at Daan Forest Park in Taipei, Taiwan.\n\n• How It Was Earned: Unlike wild spawns, it could only be obtained by completing local Timed Research and Field Research tasks within the park during that 10-day window.",
+      "images": [
+        "media/c700b7ce-550c-493a-ba89-8d960cc21438.webp"
+      ],
       "price_type": "inquiry",
       "price": null,
-      "is_active": false,
-      "is_featured": false,
+      "is_active": true,
+      "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:40:05.126Z",
+      "updated_at": "2026-12-26T19:16:06.634Z",
       "availability": "available",
       "badges": [
-        "Demo"
+        "Rare",
+        "Special Background",
+        "Event Background"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
-      "raid": {
-        "type": "any",
-        "boss": "",
-        "quantity": 1,
-        "availability": "available",
-        "starts_on": null,
-        "ends_on": null
-      }
+      "inquiry_message": "",
+      "raid": null
     },
     {
       "id": "95fd7d6c-d13a-4232-a14b-106087105323",
@@ -526,6 +554,32 @@
       ],
       "is_new": false,
       "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "raid": null
+    },
+    {
+      "id": "e412055d-1de4-471e-9647-5d03ffd6124a",
+      "category_id": "00000000-0000-4000-8000-00000000c001",
+      "additional_category_ids": [],
+      "name": "Shiny Kturem",
+      "slug": "shiny-kyurem",
+      "description": "That's a Shiny Kyurem (#0646) at 2,007 CP, the Unova Legendary Dragon/Ice-type Pokémon.",
+      "images": [
+        "media/c431789f-c609-4612-8126-2f9103906085.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 0,
+      "created_at": "2026-12-26T19:02:09.304Z",
+      "updated_at": "2026-12-26T19:03:43.513Z",
+      "availability": "available",
+      "badges": [
+        "Shiny",
+        "Legendary"
+      ],
+      "is_new": false,
+      "inquiry_message": "",
       "raid": null
     }
   ],
