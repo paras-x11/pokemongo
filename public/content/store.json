@@ -50,22 +50,22 @@
       "name": "Special Background",
       "slug": "special-background",
       "description": "",
-      "image_url": "media/71d023e2-f1d0-4eec-970c-281d1c1f1f3b.webp",
+      "image_url": "media/dc1be83a-13d9-470f-b1c2-65ccc9674f93.webp",
       "sort_order": 103,
       "is_active": true,
       "created_at": "2026-12-20T10:28:45.380Z",
-      "updated_at": "2026-12-25T17:00:51.495Z"
+      "updated_at": "2026-12-31T03:06:48.215Z"
     },
     {
       "id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
-      "name": "Event Background",
-      "slug": "event-background",
+      "name": "Gigantamax Pokemon",
+      "slug": "gmax-pokemon",
       "description": "",
-      "image_url": "media/6f76850d-022f-41a8-9055-3b10fce6c4be.webp",
+      "image_url": "media/3eda2fc4-38de-49dd-83a1-9ba180b46616.webp",
       "sort_order": 104,
       "is_active": true,
       "created_at": "2026-12-20T10:28:45.380Z",
-      "updated_at": "2026-12-25T16:56:43.945Z"
+      "updated_at": "2026-12-31T03:15:09.073Z"
     },
     {
       "id": "d95c7ead-9ffb-411d-9de7-320978537235",
@@ -96,9 +96,9 @@
       "description": "",
       "image_url": "media/825f77e4-732b-4592-b930-d3a2393bfcce.webp",
       "sort_order": 107,
-      "is_active": true,
+      "is_active": false,
       "created_at": "2026-12-20T10:28:45.380Z",
-      "updated_at": "2026-12-25T17:07:28.905Z"
+      "updated_at": "2026-12-31T03:15:55.923Z"
     },
     {
       "id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
@@ -131,7 +131,7 @@
       "sort_order": 110,
       "is_active": true,
       "created_at": "2026-12-20T10:28:45.380Z",
-      "updated_at": "2026-12-25T17:07:51.256Z"
+      "updated_at": "2026-12-31T03:37:00.446Z"
     }
   ],
   "products": [
@@ -139,7 +139,6 @@
       "id": "2a8d4abd-b324-4bd3-985d-c0f90cd7a9f5",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
       "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
         "9ffcc77d-4553-4665-b0b9-21c14f274b95"
       ],
       "name": "San Francisco Rayquaza",
@@ -154,7 +153,7 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T18:31:27.133Z",
+      "updated_at": "2026-12-31T03:02:21.553Z",
       "availability": "available",
       "badges": [
         "Legendary",
@@ -167,9 +166,7 @@
     {
       "id": "2f1b2e76-d29c-40c8-b840-0b3c486b80ee",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
-      ],
+      "additional_category_ids": [],
       "name": "Costume-Bg Cubone",
       "slug": "costume-bg-cubone",
       "description": "This is  Cubone wearing a crown made of cempasúchil (Mexican marigold) flowers. with the Día de Muertos 2026 Special Background in Pokémon GO.\n\n• Special Background: The Día de Muertos 2026 location/event card, featuring traditional papel picado–inspired floral artwork released exclusively during the Latin America and Caribbean Día de Muertos event in late October–early November 2026\n\nRarity & Trading. Because the background was region-locked to Mexico for a limited 10-day window and is no longer spawning in the wild, it is a rare collectible that can now only be acquired through trading",
@@ -182,7 +179,7 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T18:31:49.885Z",
+      "updated_at": "2026-12-31T03:02:31.521Z",
       "availability": "available",
       "badges": [
         "Mexico",
@@ -195,9 +192,7 @@
     {
       "id": "5d68dc15-ad37-4132-903d-1218383dece3",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
-      ],
+      "additional_category_ids": [],
       "name": "Hawlucha",
       "slug": "hawlucha",
       "description": "This is a Hawlucha with a Mexico City Location Background featuring Chapultepec Castle in Pokémon GO.",
@@ -210,7 +205,7 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T18:32:14.834Z",
+      "updated_at": "2026-12-31T03:02:40.986Z",
       "availability": "available",
       "badges": [
         "Mexico",
@@ -223,9 +218,7 @@
     {
       "id": "c0e00270-fd77-4315-8525-82246fa2155b",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
-      ],
+      "additional_category_ids": [],
       "name": "Duskull",
       "slug": "duskull",
       "description": "This is a Cempasúchil Crown Duskull with a Mexico City Location Background featuring the Angel of Independence (El Ángel de la Independencia) in Pokémon GO.\n\n• Event Exclusivity. It was available exclusively in Mexico City from October 31 to November 5, 2026, as part of the local Día de Muertos 2026 celebration\n\nRarity Rating — Very High.  this Duskull was restricted to a single avenue in one city for just 6 days. Because it is no longer obtainable in the wild or through research, it is significantly rarer than both the Día de Muertos Cubone and the Mexico City Hawlucha, making it a high-value collectible for trading",
@@ -238,7 +231,7 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T18:34:13.456Z",
+      "updated_at": "2026-12-31T03:03:02.730Z",
       "availability": "available",
       "badges": [
         "Mexico",
@@ -307,9 +300,7 @@
     {
       "id": "8a48cdaa-5e37-448f-9e37-d3c78cca5cc4",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
-      ],
+      "additional_category_ids": [],
       "name": "Zapdos Kanto BG",
       "slug": "kanto-bg-zapdos",
       "description": "it's the PokéPark KANTO Location Background—an exclusive, in-person cosmetic postcard tied to local raids at PokéPark KANTO in Tokyo, Japan. \n\nIt features the red-and-white PokéPark KANTO pavilion and entrance gate behind Zapdos, available exclusively from local raids at the park.",
@@ -322,7 +313,7 @@
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T18:53:47.749Z",
+      "updated_at": "2026-12-31T03:03:17.646Z",
       "availability": "available",
       "badges": [
         "Legendary",
@@ -360,7 +351,7 @@
     },
     {
       "id": "4f2c154a-74e1-429e-9424-db44557418d0",
-      "category_id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+      "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
       "additional_category_ids": [
         "9ffcc77d-4553-4665-b0b9-21c14f274b95"
       ],
@@ -376,7 +367,7 @@
       "is_featured": false,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T19:11:48.717Z",
+      "updated_at": "2026-12-31T03:03:35.282Z",
       "availability": "available",
       "badges": [
         "Legendary",
@@ -389,9 +380,7 @@
     {
       "id": "4a5a5e2b-f618-42f4-9a7f-4d52a7ec9cc2",
       "category_id": "009f5fdf-ce90-4def-b451-20fc5da8d3f1",
-      "additional_category_ids": [
-        "84cc74f4-80b1-44aa-abbe-51ad722e9b27"
-      ],
+      "additional_category_ids": [],
       "name": "Deerking",
       "slug": "deerling",
       "description": "•  That's a Spring Form Deerling (#0585) at 460 CP featuring the Daan Forest Park (Taipei Floral Picnic) Location Background\n\n• Event Exclusivity (High Rarity): This Location Background was available exclusively during the local Taipei Floral Picnic 2026 event (March 28 – April 6, 2026) at Daan Forest Park in Taipei, Taiwan.\n\n• How It Was Earned: Unlike wild spawns, it could only be obtained by completing local Timed Research and Field Research tasks within the park during that 10-day window.",
@@ -404,12 +393,11 @@
       "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-26T19:16:06.634Z",
+      "updated_at": "2026-12-31T03:03:58.665Z",
       "availability": "available",
       "badges": [
         "Rare",
-        "Special Background",
-        "Event Background"
+        "Special Event Background"
       ],
       "is_new": false,
       "inquiry_message": "",
@@ -534,26 +522,31 @@
     },
     {
       "id": "a173a47c-943a-4d75-aeb8-7c62037e2a28",
-      "category_id": "115b004b-9270-44e7-9dbe-a947d084d4f8",
-      "additional_category_ids": [],
-      "name": "Demo - Hidden Draft",
-      "slug": "demo-hidden-draft",
-      "description": "Sample listing for testing the local catalogue. Prices, availability, event dates and images are illustrative. Replace or remove before publishing.",
-      "images": [],
-      "price_type": "static",
-      "price": 2.99,
-      "is_active": false,
-      "is_featured": false,
+      "category_id": "84cc74f4-80b1-44aa-abbe-51ad722e9b27",
+      "additional_category_ids": [
+        "8f43b98a-84ad-478c-b57c-52863784546f"
+      ],
+      "name": "Gmax Shiny Venusaur",
+      "slug": "gmax-shiny-venusaur",
+      "description": "Shiny Gigantamax Venusaur in Pokémon GO at CP 1554—which lines up with the 100% IV (hundo).\n\nShiny palette: The giant flower dome leans warmer orange-brown with purple spots instead of the standard deep magenta/pink, paired with the sparkle aura.\n\nGigantamax form: Crowned with the jagged ring and floating crimson puffs, using G-Max Vine Lash as its Max Move in Max Battles.",
+      "images": [
+        "media/5daa07d1-0e4d-4ee6-8cf8-4fd15a48aa09.webp",
+        "media/aacd38a2-4c33-4a3b-9456-3995653a066e.webp"
+      ],
+      "price_type": "inquiry",
+      "price": null,
+      "is_active": true,
+      "is_featured": true,
       "sort_order": 0,
       "created_at": "2026-12-20T13:48:36.674Z",
-      "updated_at": "2026-12-25T16:39:58.635Z",
+      "updated_at": "2026-12-31T03:20:26.337Z",
       "availability": "available",
       "badges": [
-        "Demo",
-        "Draft"
+        "Shiny",
+        "Gmax"
       ],
       "is_new": false,
-      "inquiry_message": "Demo inquiry only - please do not arrange an actual order.",
+      "inquiry_message": "",
       "raid": null
     },
     {
